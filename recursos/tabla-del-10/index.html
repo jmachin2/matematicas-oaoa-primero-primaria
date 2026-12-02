@@ -98,7 +98,7 @@ function startDrag(e,from){
  if(!color)return;
  drag={fromIndex,color,moved:false};
  ghost.innerHTML='<span class="counter '+color+'"></span>';ghost.classList.add('visible');
- moveDrag(e);e.preventDefault();
+ moveDrag(e);
 }
 function moveDrag(e){
  if(!drag)return;
