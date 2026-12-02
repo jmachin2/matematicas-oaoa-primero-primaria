@@ -101,8 +101,21 @@
 .paper.tight .tree-top,.paper.tight .tree-node{min-height:10mm}
 .paper.tight .brick .top{height:10mm}
 .paper.tight .brick .bottom{height:11mm}
+
+/* Marco de diez de 2 × 5 casillas, fichas bicolores como en la PDI */
+.ten-box,.tenframe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,1fr);width:125mm;max-width:100%;margin:2mm auto;border:2px solid #345b70;border-radius:4px;overflow:hidden}
+.ten-cell,.tenframe span{height:13mm;border:1px solid #7693a2;display:grid;place-items:center;background:#fff}
+.ten-cell svg{height:10mm;width:10mm}.ten-cell svg circle{stroke:#33515d;stroke-width:3;fill:#fff}
+.ten-cell.groupA svg circle,.ten-cell.red svg circle{fill:#e34f59}
+.ten-cell.groupB svg circle,.ten-cell.blue svg circle{fill:#2c7ed8}
+.tenframe span.filled{background:#fff;color:#d5424e;font-size:19pt}
+.tenframe span.partial{background:#fff}
+.tenframe span.filled::after{content:"";width:9mm;height:9mm;border-radius:50%;background:#df4f59;display:block}
+.tenframe span.filled{font-size:0}
+.tenframe span.blue::after{background:#287bda}
+@media print{.ten-box,.tenframe{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
-<div class="tools"><h1>Prototipo de claridad visual · Página 36</h1><a href="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/view" target="_blank" rel="noopener">↗ Consultar libro OAOA original</a><label for="mode">Modalidad</label><select id="mode"><option value="refuerzo">Refuerzo</option><option value="tarea">Tarea ordinaria</option><option value="ampliacion">Ampliación</option></select><button id="other">Otra versión</button><button class="primary" id="print">Imprimir / PDF</button><span id="layoutStatus" role="status" aria-live="polite">Comprobando A4…</span><p class="description">Ficha piloto basada en la página correspondiente del libro OAOA. Revisa siempre la vista previa A4 antes de guardar el PDF; las modalidades están pendientes de validación.</p></div>
+<div class="tools"><a href="../recursos/tabla-del-10/" target="_blank" rel="noopener" style="border:2px solid #347ba4;border-radius:9px;padding:8px 11px;background:#e8f6ff;font-weight:800;text-decoration:none">🔴🔵 Abrir marco de diez</a><h1>Prototipo de claridad visual · Página 36</h1><a href="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/view" target="_blank" rel="noopener">↗ Consultar libro OAOA original</a><label for="mode">Modalidad</label><select id="mode"><option value="refuerzo">Refuerzo</option><option value="tarea">Tarea ordinaria</option><option value="ampliacion">Ampliación</option></select><button id="other">Otra versión</button><button class="primary" id="print">Imprimir / PDF</button><span id="layoutStatus" role="status" aria-live="polite">Comprobando A4…</span><p class="description">Ficha piloto basada en la página correspondiente del libro OAOA. Revisa siempre la vista previa A4 antes de guardar el PDF; las modalidades están pendientes de validación.</p></div>
 <main class="stage"><article class="paper" id="paper"><header class="header"><div><div class="eyebrow">Matemáticas OAOA · Página 36</div><h2 class="heading">Construimos el 10</h2></div><div class="tag" id="tag">REFUERZO</div></header><div class="details"><span>Nombre: ____________________</span><span>Fecha: ________________________</span></div><section id="activities"></section><footer class="footer"><span>CEIP Camino Largo · 1.º de Primaria</span><span id="folio">Página 36 · Modelo 1</span></footer></article></main>
 <script>
 
@@ -121,7 +134,7 @@ function brick(total,a,b,showAnswer){
 function tree(t,a,b){
  return '<div class="tree"><div class="tree-top">'+(t===null?'?':t)+'</div><svg class="branches" viewBox="0 0 320 40" aria-hidden="true"><path d="M160 0L85 39 M160 0L235 39" stroke="#c38b62" stroke-width="3" fill="none"/></svg><div class="tree-bottom"><div class="tree-node">'+(a===null?'?':a)+'</div><div class="tree-node">'+(b===null?'?':b)+'</div></div></div>';
 }
-function tenframe(n){return '<div class="tenframe" aria-label="Marco de diez casillas">'+Array.from({length:10},(_,i)=>'<span class="'+(i<n?'filled':'partial')+'">'+(i<n?'●':'')+'</span>').join('')+'</div>'}
+function tenframe(n){return '<div class="tenframe" aria-label="Marco del diez con fichas rojas y casillas por completar en azul">'+Array.from({length:10},(_,i)=>'<span class="'+(i<n?'filled':'partial')+'"></span>').join('')+'</div>'}
 function tenrod(){return '<div class="tenrod">10</div>'}
 function pairs(n){const all=[[1,9],[2,8],[3,7],[4,6],[5,5]],a=all[(version)%5];return '<div class="pairs"><div class="pair">'+a[0]+' + ____ = 10</div><div class="pair">____ + '+a[1]+' = 10</div></div>'}
 function checkLayout(){
@@ -145,11 +158,11 @@ function render(){
  if(mode==='refuerzo'){
   A.push(card(1,'Construyo','Cuenta diez unidades. Diez unos forman un 10.',tenframe(10)+tenrod()));
   A.push(card(2,'Completo','Mira '+a+' unidades. ¿Cuántas faltan para 10?',tenframe(a)+line(a+' + ____ = 10')));
-  A.push(card(3,'Descubro','Busca otra pareja del 10.',pairs(10)+line('Otra pareja: ____ + ____ = 10')));
+  A.push(card(3,'Descubro','Busca la parte que falta y colorea las casillas vacías de azul.',tenframe(a)+line(a+' + ____ = 10')));
  }else if(mode==='tarea'){
   A.push(card(1,'Construyo','Completa el marco de diez casillas.',tenframe(a)+line('Faltan ____ para llegar a 10')));
-  A.push(card(2,'Represento','Dibuja diez unidades de otra manera.',draw('Dibuja diez unidades')+line('He dibujado: ____')));
-  A.push(card(3,'Parejas','Escribe parejas diferentes del número 10.',line('10 = ____ + ____')+line('10 = ____ + ____')+line('10 = ____ + ____')));
+  A.push(card(2,'Represento','Dibuja diez unidades de otra manera.',draw('Dibuja diez unidades')+line('He dibujado: ____ unidades')));
+  A.push(card(3,'Parejas','Escribe tres parejas diferentes del número 10.',line('10 = ____ + ____')+line('10 = ____ + ____')+line('10 = ____ + ____')));
  }else{
   A.push(card(1,'Investigo','Busca cinco parejas diferentes del número 10.',line('1. ____ + ____ = 10')+line('2. ____ + ____ = 10')+line('3. ____ + ____ = 10')));
   A.push(card(2,'Represento','Dibuja dos parejas del 10 en un marco.',tenframe(0)+line('Mis dos partes son ____ y ____')));
