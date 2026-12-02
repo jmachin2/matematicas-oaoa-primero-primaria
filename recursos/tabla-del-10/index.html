@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tabla del 10 · Fichas rojas y azules · OAOA</title>
+<style>
+:root{--ink:#1a3b54;--line:#c8deed;--blue:#226fd0;--red:#e34f59;--cream:#fff8df;--shadow:0 12px 30px #2547711d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#eef7ff;color:var(--ink)}button,a{font:inherit}button{cursor:pointer}
+header{background:#fff;border-bottom:2px solid #cadeeb;padding:11px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:clamp(1rem,2.1vw,1.3rem)}header a{color:#246f9e;font-weight:800;text-decoration:none}
+main{width:min(1160px,100%);margin:auto;padding:17px 18px 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.top h1{margin:0;font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.03em}.top p{margin:5px 0;color:#557588}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.75fr);gap:17px;margin-top:16px;align-items:stretch}
+.visual{display:grid;place-items:center;gap:11px;background:linear-gradient(155deg,#f6fcff,#e1f3fc);border:2px solid #b6d8eb;border-radius:20px;padding:16px;min-height:500px}
+.frame{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:17px;border:7px solid #265a79;border-radius:23px;background:#d3e6ee;box-shadow:0 11px 0 #183e58,0 17px 22px #0e3c5a30;width:min(342px,100%)}
+.column{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:9px}
+.cell{width:100%;aspect-ratio:1.55;border:3px solid #82a6b8;border-radius:11px;background:#fff;display:grid;place-items:center;position:relative;touch-action:manipulation;transition:background .16s,transform .13s;min-height:47px}
+.cell:hover{background:#f8ffed;transform:scale(1.025)}.cell:focus-visible{outline:4px solid #f4ac26;outline-offset:3px}
+.counter{display:grid;place-items:center;width:min(63px,70%);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 5px 5px #ffffff90,inset 0 -7px 7px #00000029,0 4px 4px #0002;border:3px solid #ffffff94;transition:transform .2s}
+.counter.red{background:radial-gradient(circle at 30% 25%,#ffb4bc,#f15561 50%,#ba2339 100%)}
+.counter.blue{background:radial-gradient(circle at 30% 25%,#9ee3ff,#3288e9 48%,#1553a8 100%)}
+.cell:active .counter{transform:scale(.92)}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.color{padding:10px 12px;min-height:100px;border-radius:18px;border:4px solid transparent;background:#f3f8fc;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;font-size:1.12rem;font-weight:900}
+.color[aria-pressed=true]{border-color:#edae3c;background:#fff8e4;box-shadow:0 4px 0 #d9b469}
+.sample{display:block;width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #0003}
+.sample.red{background:#e34f59}.sample.blue{background:#226fd0}
+.hint{background:#fff9de;border:2px solid #edda9b;border-radius:14px;padding:12px;line-height:1.45;font-weight:700;margin:12px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:2px solid #a9cadc;border-radius:12px;background:#fff;min-height:49px;padding:10px;color:var(--ink);font-weight:800;box-shadow:0 3px 0 #95bccb}.btn:hover{background:#eaf8ff}.btn:focus-visible,.color:focus-visible{outline:4px solid #e9a23c;outline-offset:3px}.btn.primary{background:#286fa4;border-color:#286fa4;color:#fff;box-shadow:0 4px 0 #1b5680}
+.total{background:#153f67;color:#fff;border-radius:16px;padding:14px 12px;text-align:center;font-weight:900;font-size:clamp(1.15rem,2vw,1.5rem)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.count{text-align:center;border-radius:13px;border:2px solid #cfe0eb;background:#f7fbfd;padding:11px 6px}
+.count strong{display:block;font-size:clamp(1.3rem,3vw,2rem)}.count small{font-weight:800;color:#607b8b}
+.count.red strong{color:#d53446}.count.blue strong{color:#276ed0}
+.message{min-height:52px;padding:11px 13px;border-radius:13px;background:#eef8fc;border:2px solid #cee6f2;font-weight:800;line-height:1.35}
+.math{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:900;letter-spacing:.03em;text-align:center;padding:11px;margin:10px 0;border-radius:14px;background:#e6f4ff}
+.mini{font-size:.87rem;font-weight:700;color:#5a7689}.example{font-size:.92rem;line-height:1.5;margin:8px 0}
+@media(min-width:950px) and (max-height:790px){main{padding-top:8px}.layout{margin-top:8px}.visual{min-height:0;padding:7px}.frame{width:270px;padding:11px;gap:7px;border-width:5px}.column{gap:6px}.cell{min-height:33px}.counter{width:min(43px,70%)}.card{padding:12px}.color{min-height:70px}.hint{margin:8px 0;padding:8px}.counts{margin:8px 0}}
+@media(max-width:770px){.layout{grid-template-columns:1fr}.visual{min-height:0}.frame{width:min(335px,100%)}}
+@media print{header,.top,.side,.hint,.message,.btn,.palette{display:none!important}.layout{display:block}.visual{background:#fff;border:0}.frame{print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none}}
+</style></head>
+<body><header><div class="brand">🔴🔵 Tabla del 10 · Matemáticas OAOA</div><a href="../">← Volver a Recursos</a></header>
+<main><div class="top"><div><h1>Contamos hasta 10</h1><p>Dos columnas de cinco · Fichas rojas y azules</p></div><button class="btn" id="listen">🔊 Escuchar instrucciones</button></div>
+<div class="layout"><section class="card visual" aria-label="Tabla de diez casillas">
+<div class="frame" id="frame" role="group" aria-label="Tabla del diez: dos columnas de cinco casillas"><div class="column" id="colA"></div><div class="column" id="colB"></div></div>
+<div class="math" id="math" aria-live="polite">0 + 0 = 0</div><div class="mini">Pulsa una casilla para colocar una ficha. Pulsa una ficha para quitarla.</div>
+</section>
+<section class="card side">
+<h2 style="margin:0 0 7px">1. Elige un color</h2><div class="palette" role="group" aria-label="Color de las fichas">
+<button class="color" id="red" aria-pressed="true"><span class="sample red"></span>ROJO</button>
+<button class="color" id="blue" aria-pressed="false"><span class="sample blue"></span>AZUL</button></div>
+<div class="hint">2. Coloca fichas en las casillas vacías. Sigue las columnas de arriba abajo: primero la izquierda (5) y después la derecha (5).</div>
+<div class="total" id="total" aria-live="polite">0 fichas de 10</div>
+<div class="counts"><div class="count red"><strong id="redN">0</strong><small>ROJAS</small></div><div class="count blue"><strong id="blueN">0</strong><small>AZULES</small></div><div class="count"><strong id="freeN">10</strong><small>LIBRES</small></div></div>
+<div class="actions"><button class="btn" id="add">+ Añadir ficha</button><button class="btn" id="remove">− Quitar última</button><button class="btn" id="swap">🔄 Cambiar colores</button><button class="btn" id="reset">🧹 Vaciar tabla</button><button class="btn primary" id="complete">🎯 Formar 10</button><button class="btn" id="undo">↶ Deshacer</button></div>
+<h2 style="margin:16px 0 7px">¿Qué observas?</h2><div class="message" id="feedback" role="status" aria-live="polite">Puedes hacer el mismo número con fichas rojas y azules.</div>
+<p class="example">Ejemplo: <strong>6 rojas + 4 azules = 10</strong>. Cambia el color de una ficha y comprueba que el total no cambia.</p>
+</section></div></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let cells=Array(10).fill(null),selected='red',history=[];
+function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(t);v.lang='es-ES';v.rate=.88;speechSynthesis.speak(v)}catch(e){}}
+function remember(){history.push(cells.slice());if(history.length>50)history.shift()}
+function setMessage(t){$('feedback').textContent=t}
+function update(){
+ const reds=cells.filter(x=>x==='red').length,blues=cells.filter(x=>x==='blue').length,filled=reds+blues;
+ $('redN').textContent=reds;$('blueN').textContent=blues;$('freeN').textContent=10-filled;
+ $('total').textContent=filled+' fichas de 10';$('math').textContent=reds+' + '+blues+' = '+filled;
+ $('red').setAttribute('aria-pressed',String(selected==='red'));$('blue').setAttribute('aria-pressed',String(selected==='blue'));
+ for(let i=0;i<10;i++){
+  const b=$('slot'+i);if(!b)continue;
+  const color=cells[i];b.innerHTML=color?'<span class="counter '+color+'" aria-hidden="true"></span>':'';
+  b.setAttribute('aria-label',(i<5?'Columna izquierda, posición '+(i+1):'Columna derecha, posición '+(i-4))+'. '+(color==='red'?'Ficha roja':color==='blue'?'Ficha azul':'Vacía'));
+ }
+ if(filled===10)setMessage('¡Tabla completa! '+reds+' rojas y '+blues+' azules forman 10.');
+}
+function place(i){
+ remember();
+ if(cells[i]===null){cells[i]=selected;setMessage('Has colocado una ficha '+(selected==='red'?'roja.':'azul.'))}
+ else{cells[i]=null;setMessage('Has retirado una ficha.')}
+ update();
+}
+for(let i=0;i<10;i++){let b=document.createElement('button');b.type='button';b.className='cell';b.id='slot'+i;b.onclick=()=>place(i);(i<5?$('colA'):$('colB')).append(b)}
+$('red').onclick=()=>{selected='red';update();setMessage('Ahora coloca fichas rojas.')};
+$('blue').onclick=()=>{selected='blue';update();setMessage('Ahora coloca fichas azules.')};
+$('add').onclick=()=>{const i=cells.findIndex(x=>x===null);if(i<0){setMessage('Las diez casillas están ocupadas.');return}place(i)};
+$('remove').onclick=()=>{let i=-1;for(let j=9;j>=0;j--)if(cells[j]!==null){i=j;break}if(i<0){setMessage('No hay fichas para retirar.');return}place(i)};
+$('swap').onclick=()=>{if(!cells.some(Boolean)){setMessage('Primero coloca alguna ficha.');return}remember();cells=cells.map(c=>c==='red'?'blue':c==='blue'?'red':null);update();setMessage('Intercambio: el total no cambia aunque cambie el color.')};
+$('reset').onclick=()=>{remember();cells.fill(null);update();setMessage('Tabla vacía. Empieza una nueva representación.')};
+$('complete').onclick=()=>{const free=cells.filter(x=>x===null).length;if(!free){setMessage('¡Ya tienes 10! Puedes cambiar colores para construir otra pareja.');return}remember();cells=cells.map(c=>c||selected);update();setMessage('¡Has completado el 10! Has añadido '+free+' fichas '+(selected==='red'?'rojas.':'azules.'))};
+$('undo').onclick=()=>{if(!history.length){setMessage('No hay cambios para deshacer.');return}cells=history.pop();update();setMessage('Has deshecho el último cambio.')};
+$('listen').onclick=()=>say('Esta es la tabla del diez. Tiene dos columnas de cinco casillas. Elige una ficha roja o azul. Pulsa las casillas para colocarlas. Puedes quitar una ficha si la vuelves a pulsar. Intenta construir el diez.');
+update();
+})();
+</script><script src="../../assets/fullscreen-persistent.js"></script></body></html>
