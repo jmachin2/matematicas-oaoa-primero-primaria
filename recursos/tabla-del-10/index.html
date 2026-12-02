@@ -36,18 +36,18 @@ main{width:min(1160px,100%);margin:auto;padding:17px 18px 22px}
 @media(min-width:950px) and (max-height:790px){main{padding-top:8px}.layout{margin-top:8px}.visual{min-height:0;padding:7px}.frame{width:min(460px,100%);padding:11px;gap:7px;border-width:5px}.column{gap:6px}.cell{min-height:33px}.counter{width:min(43px,70%)}.card{padding:12px}.color{min-height:70px}.hint{margin:8px 0;padding:8px}.counts{margin:8px 0}}
 @media(max-width:770px){.layout{grid-template-columns:1fr}.visual{min-height:0}.frame{width:min(530px,100%)}}
 @media print{header,.top,.side,.hint,.message,.btn,.palette{display:none!important}.layout{display:block}.visual{background:#fff;border:0}.frame{print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none}}
-</style></head>
+.drag-ghost{position:fixed;z-index:9999;transform:translate(-50%,-50%);width:74px;height:74px;pointer-events:none;display:none;align-items:center;justify-content:center;filter:drop-shadow(0 8px 7px #173a6469)}.drag-ghost.visible{display:flex}.drag-ghost .counter{width:63px;height:63px}.cell.drop-target{outline:5px solid #f4ae29;outline-offset:2px;background:#fff0aa}#red,#blue,.cell{touch-action:none}@media(max-width:770px){.drag-ghost{width:58px;height:58px}.drag-ghost .counter{width:49px;height:49px}}</style></head>
 <body><header><div class="brand">🔴🔵 Tabla del 10 · Matemáticas OAOA</div><a href="../">← Volver a Recursos</a></header>
-<main><div class="top"><div><h1>Contamos hasta 10</h1><p>Dos filas de cinco · Fichas rojas y azules</p></div><button class="btn" id="listen">🔊 Escuchar instrucciones</button></div>
+<main><div class="top"><div><h1>Contamos hasta 10</h1><p>Dos filas de cinco · Fichas rojas y azules</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="listen">🔊 Escuchar instrucciones</button><button class="btn primary" id="fullscreen">⛶ Pantalla completa</button></div></div>
 <div class="layout"><section class="card visual" aria-label="Tabla de diez casillas">
 <div class="frame" id="frame" role="group" aria-label="Tabla del diez: dos filas de cinco casillas"></div>
-<div class="math" id="math" aria-live="polite">0 + 0 = 0</div><div class="mini">Pulsa una casilla para colocar una ficha. Pulsa una ficha para quitarla.</div>
+<div class="math" id="math" aria-live="polite">0 + 0 = 0</div><div class="mini">Arrastra una ficha roja o azul a una casilla, o toca un color y después la casilla.</div>
 </section>
 <section class="card side">
 <h2 style="margin:0 0 7px">1. Elige un color</h2><div class="palette" role="group" aria-label="Color de las fichas">
 <button class="color" id="red" aria-pressed="true"><span class="sample red"></span>ROJO</button>
 <button class="color" id="blue" aria-pressed="false"><span class="sample blue"></span>AZUL</button></div>
-<div class="hint">2. Coloca fichas en las casillas vacías. Sigue las filas de izquierda a derecha: primero la de arriba (5) y después la de abajo (5).</div>
+<div class="hint">2. Arrastra una ficha hasta el tablero, o toca un color y después una casilla. Para quitar una ficha, tócala.</div>
 <div class="total" id="total" aria-live="polite">0 fichas de 10</div>
 <div class="counts"><div class="count red"><strong id="redN">0</strong><small>ROJAS</small></div><div class="count blue"><strong id="blueN">0</strong><small>AZULES</small></div><div class="count"><strong id="freeN">10</strong><small>LIBRES</small></div></div>
 <div class="actions"><button class="btn" id="add">+ Añadir ficha</button><button class="btn" id="remove">− Quitar última</button><button class="btn" id="swap">🔄 Cambiar colores</button><button class="btn" id="reset">🧹 Vaciar tabla</button><button class="btn primary" id="complete">🎯 Formar 10</button><button class="btn" id="undo">↶ Deshacer</button></div>
@@ -57,7 +57,7 @@ main{width:min(1160px,100%);margin:auto;padding:17px 18px 22px}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let cells=Array(10).fill(null),selected='red',history=[];
+let cells=Array(10).fill(null),selected='red',history=[],drag=null,suppressClicks=0;
 function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(t);v.lang='es-ES';v.rate=.88;speechSynthesis.speak(v)}catch(e){}}
 function remember(){history.push(cells.slice());if(history.length>50)history.shift()}
 function setMessage(t){$('feedback').textContent=t}
@@ -79,7 +79,7 @@ function place(i){
  else{cells[i]=null;setMessage('Has retirado una ficha.')}
  update();
 }
-for(let i=0;i<10;i++){let b=document.createElement('button');b.type='button';b.className='cell';b.id='slot'+i;b.onclick=()=>place(i);$('frame').append(b)}
+for(let i=0;i<10;i++){let b=document.createElement('button');b.type='button';b.className='cell';b.id='slot'+i;b.onclick=()=>{if(Date.now()<suppressClicks)return;place(i)};$('frame').append(b)}
 $('red').onclick=()=>{selected='red';update();setMessage('Ahora coloca fichas rojas.')};
 $('blue').onclick=()=>{selected='blue';update();setMessage('Ahora coloca fichas azules.')};
 $('add').onclick=()=>{const i=cells.findIndex(x=>x===null);if(i<0){setMessage('Las diez casillas están ocupadas.');return}place(i)};
@@ -89,6 +89,52 @@ $('reset').onclick=()=>{remember();cells.fill(null);update();setMessage('Tabla v
 $('complete').onclick=()=>{const free=cells.filter(x=>x===null).length;if(!free){setMessage('¡Ya tienes 10! Puedes cambiar colores para construir otra pareja.');return}remember();cells=cells.map(c=>c||selected);update();setMessage('¡Has completado el 10! Has añadido '+free+' fichas '+(selected==='red'?'rojas.':'azules.'))};
 $('undo').onclick=()=>{if(!history.length){setMessage('No hay cambios para deshacer.');return}cells=history.pop();update();setMessage('Has deshecho el último cambio.')};
 $('listen').onclick=()=>say('Esta es la tabla del diez. Tiene dos filas de cinco casillas. Elige una ficha roja o azul. Pulsa las casillas para colocarlas. Puedes quitar una ficha si la vuelves a pulsar. Intenta construir el diez.');
+
+const ghost=document.createElement('div');ghost.className='drag-ghost';document.body.append(ghost);
+function startDrag(e,from){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ const fromIndex=typeof from==='number'?from:null;
+ const color=fromIndex===null?from:cells[fromIndex];
+ if(!color)return;
+ drag={fromIndex,color,moved:false};
+ ghost.innerHTML='<span class="counter '+color+'"></span>';ghost.classList.add('visible');
+ moveDrag(e);e.preventDefault();
+}
+function moveDrag(e){
+ if(!drag)return;
+ ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');
+ document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('drop-target',el===target));
+}
+function clearDrag(){
+ drag=null;ghost.classList.remove('visible');
+ document.querySelectorAll('.cell').forEach(el=>el.classList.remove('drop-target'));
+}
+for(const color of ['red','blue'])$(color).addEventListener('pointerdown',e=>startDrag(e,color));
+for(let i=0;i<10;i++)$('slot'+i).addEventListener('pointerdown',e=>{if(cells[i])startDrag(e,i)});
+window.addEventListener('pointermove',e=>{if(drag){drag.moved=true;moveDrag(e)}});
+window.addEventListener('pointerup',e=>{
+ if(!drag)return;
+ const {fromIndex,color,moved}=drag;
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');
+ if(target&&$('frame').contains(target)&&!(fromIndex!==null&&!moved)){
+  const i=Number(target.id.replace('slot',''));
+  if(fromIndex!==i){
+   remember();
+   if(fromIndex!==null){const old=cells[i];cells[i]=color;cells[fromIndex]=old}
+   else{cells[i]=color;selected=color}
+   update();setMessage('Ficha '+(color==='red'?'roja':'azul')+' colocada.');
+  }
+  suppressClicks=Date.now()+450;
+ }
+ clearDrag();
+});
+window.addEventListener('pointercancel',clearDrag);
+$('fullscreen').onclick=async()=>{
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+ catch(e){setMessage('Puedes pulsar F11 para ampliar el navegador.')}
+};
+
 update();
 })();
 </script><script src="../../assets/fullscreen-persistent.js"></script></body></html>
