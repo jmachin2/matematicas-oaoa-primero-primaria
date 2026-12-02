@@ -127,8 +127,21 @@
 .complement .unknown{border-style:dashed}
 .tiny-prompt{font:11pt Arial;text-align:center;color:#527082}
 .paper.tight .ten-cell{height:12mm}.paper.tight .sheep-card{height:14mm}.paper.tight .number-hunt span{height:11mm}.paper.tight .equation-boxes .eq{padding:1.5mm}
+
+/* Marco de diez de 2 × 5 casillas, fichas bicolores como en la PDI */
+.ten-box,.tenframe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,1fr);width:125mm;max-width:100%;margin:2mm auto;border:2px solid #345b70;border-radius:4px;overflow:hidden}
+.ten-cell,.tenframe span{height:13mm;border:1px solid #7693a2;display:grid;place-items:center;background:#fff}
+.ten-cell svg{height:10mm;width:10mm}.ten-cell svg circle{stroke:#33515d;stroke-width:3;fill:#fff}
+.ten-cell.groupA svg circle,.ten-cell.red svg circle{fill:#e34f59}
+.ten-cell.groupB svg circle,.ten-cell.blue svg circle{fill:#2c7ed8}
+.tenframe span.filled{background:#fff;color:#d5424e;font-size:19pt}
+.tenframe span.partial{background:#fff}
+.tenframe span.filled::after{content:"";width:9mm;height:9mm;border-radius:50%;background:#df4f59;display:block}
+.tenframe span.filled{font-size:0}
+.tenframe span.blue::after{background:#287bda}
+@media print{.ten-box,.tenframe{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
-<div class="tools"><h1>Prototipo de claridad visual · Página 38</h1><a href="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/view" target="_blank" rel="noopener">↗ Consultar libro OAOA original</a><label for="mode">Modalidad</label><select id="mode"><option value="refuerzo">Refuerzo</option><option value="tarea">Tarea ordinaria</option><option value="ampliacion">Ampliación</option></select><button id="other">Otra versión</button><button class="primary" id="print">Imprimir / PDF</button><span id="layoutStatus" role="status" aria-live="polite">Comprobando A4…</span><p class="description">Ficha piloto basada en la página correspondiente del libro OAOA. Revisa siempre la vista previa A4 antes de guardar el PDF; las modalidades están pendientes de validación.</p></div>
+<div class="tools"><a href="../recursos/tabla-del-10/" target="_blank" rel="noopener" style="border:2px solid #347ba4;border-radius:9px;padding:8px 11px;background:#e8f6ff;font-weight:800;text-decoration:none">🔴🔵 Abrir marco de diez</a><h1>Prototipo de claridad visual · Página 38</h1><a href="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/view" target="_blank" rel="noopener">↗ Consultar libro OAOA original</a><label for="mode">Modalidad</label><select id="mode"><option value="refuerzo">Refuerzo</option><option value="tarea">Tarea ordinaria</option><option value="ampliacion">Ampliación</option></select><button id="other">Otra versión</button><button class="primary" id="print">Imprimir / PDF</button><span id="layoutStatus" role="status" aria-live="polite">Comprobando A4…</span><p class="description">Ficha piloto basada en la página correspondiente del libro OAOA. Revisa siempre la vista previa A4 antes de guardar el PDF; las modalidades están pendientes de validación.</p></div>
 <main class="stage"><article class="paper" id="paper"><header class="header"><div><div class="eyebrow">Matemáticas OAOA · Página 38</div><h2 class="heading">Agrupamos diez ovejas</h2></div><div class="tag" id="tag">REFUERZO</div></header><div class="details"><span>Nombre: ____________________</span><span>Fecha: ________________________</span></div><section id="activities"></section><footer class="footer"><span>CEIP Camino Largo · 1.º de Primaria</span><span id="folio">Página 38 · Modelo 1</span></footer></article></main>
 <script>
 
@@ -139,10 +152,7 @@ let version=0;
 function card(num,name,instruction,inner){return '<section class="card"><div class="headrow"><span class="step">'+num+'</span><h3 class="action">'+name+'</h3></div><p class="instruction">'+instruction+'</p>'+inner+'</section>'}
 function line(label){return '<div class="answer">'+label+'<span class="line"></span></div>'}
 function note(label){return '<p class="tiny-prompt">'+label+'</p>'}
-function tenFrame(a,filled){
- // Marco de 10: la primera parte ocupa exactamente a casillas; segunda parte 10−a.
- return '<div class="ten-box" aria-label="Diez círculos; primera parte '+a+' y segunda '+(10-a)+'">'+Array.from({length:10},(_,i)=>'<span class="ten-cell '+(filled?(i<a?'groupA':'groupB'):'')+'"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="23"/></svg></span>').join('')+'</div>';
-}
+function tenFrame(a,filled){return '<div class="ten-box" aria-label="Marco de diez con '+a+' fichas rojas y '+(10-a)+' casillas para completar">'+Array.from({length:10},(_,i)=>'<span class="ten-cell '+(i<a?'groupA':filled?'groupB':'')+'"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="23"/></svg></span>').join('')+'</div>'}
 function sheepSVG(){return '<svg viewBox="0 0 85 69" aria-hidden="true"><ellipse cx="42" cy="32" rx="26" ry="17" stroke-width="2.2"/><circle cx="20" cy="18" r="12" stroke-width="2"/><ellipse cx="13" cy="25" rx="8" ry="10" stroke-width="2"/><path d="M28 45v16 M51 45v16 M58 45v16" fill="none" stroke-width="3"/><circle cx="10" cy="22" r="1.9" fill="#334e61"/></svg>'}
 function flock(a,marked){return '<div class="sheep-grid" aria-label="10 ovejas; rodea los dos grupos">'+Array.from({length:10},(_,i)=>'<span class="sheep-card '+(marked?(i<a?'groupA':'groupB'):'')+'">'+sheepSVG()+'</span>').join('')+'</div>'}
 function hunt(arr,mark){return '<div class="number-hunt" aria-label="Números para buscar parejas que suman diez">'+arr.map((n,i)=>'<span class="'+(mark&&i<2?'paired':'')+'">'+n+'</span>').join('')+'</div>'}
@@ -169,12 +179,12 @@ const pairs=[[6,4],[7,3],[9,1],[5,5],[8,2]],p=pairs[version],q=pairs[(version+1)
 if(!pairs.every(x=>x[0]+x[1]===10))throw new Error('Grupo incorrecto');
 if(mode==='refuerzo'){
  A.push(card(1,'Observo','Mira dos grupos de ovejas que forman diez.',flock(6,true)+note('6 y 4: diez ovejas en total')));
- A.push(card(2,'Rodeo','Rodea '+p[0]+' ovejas de rojo y '+p[1]+' de azul.',flock(p[0],false)+line(p[0]+' + '+p[1]+' = ____')));
- A.push(card(3,'Completo','Observa el total y escribe el resultado.',flock(q[0],false)+line(q[0]+' + '+q[1]+' = ____')));
+ A.push(card(2,'Rodeo','Rodea '+p[0]+' ovejas de rojo y '+p[1]+' de azul.',flock(p[0],false)+line(p[0]+' + ____ = 10')));
+ A.push(card(3,'Completo','Observa el total y escribe el resultado.',flock(q[0],false)+line(q[0]+' + ____ = 10')));
 }else if(mode==='tarea'){
- A.push(card(1,'Rodeo','Forma dos grupos: '+p[0]+' y '+p[1]+'.',flock(p[0],false)+line('Total:')));
+ A.push(card(1,'Rodeo','Forma dos grupos: '+p[0]+' y '+p[1]+'.',flock(p[0],false)+line('Segundo grupo: ____')));
  A.push(card(2,'Rodeo','Forma '+q[0]+' y '+q[1]+' con dos colores.',flock(q[0],false)+line(q[0]+' + '+q[1]+' = ____')));
- A.push(card(3,'Escribo','Inventa otra forma de agrupar las diez ovejas.',flock(5,false)+line('____ + ____ = 10')));
+ A.push(card(3,'Escribo','Representa las ovejas de dos grupos también en el marco de diez.',tenFrame(5,false)+line('____ + ____ = 10')));
 }else{
  A.push(card(1,'Investigo','Agrupa diez ovejas de dos maneras.',flock(p[0],false)+line('Primera pareja: ____ + ____ = 10')));
  A.push(card(2,'Cambio','Rodea ahora otra agrupación del mismo total.',flock(q[0],false)+line('Segunda pareja: ____ + ____ = 10')));
