@@ -97,7 +97,7 @@
 <section class="step active" data-step="1"><div class="head"><div class="title">1. Construyo</div></div><div class="workgrid"><div class="workbox"><div class="prompt">Rodea ovejas formando dos grupos que sumen diez.</div><div id="work1" style="margin-top:20px"></div></div><div class="side"><div class="card"><div class="prompt">Palabra matemática</div><div class="big" style="font-size:1.8rem">AGRUPAR</div><div class="sub">Reunir elementos para formar grupos.</div></div><div class="rule">Construye, representa, explica y comprueba antes de responder.</div></div></div><div class="feedback" id="fb1">🧩 Elige una suma y construye sus partes.</div></section>
 <section class="step" data-step="2"><div class="head"><div class="title">2. Completo</div></div><div class="workgrid"><div class="workbox"><div class="prompt">Completa el grupo de ovejas que falta.</div><div id="work2" style="margin-top:20px"></div></div><div class="side"><div class="card"><div class="prompt">Palabra matemática</div><div class="big" style="font-size:1.8rem">AGRUPAR</div><div class="sub">Reunir elementos para formar grupos.</div></div><div class="rule">Construye, representa, explica y comprueba antes de responder.</div></div></div><div class="feedback" id="fb2">🧱 Piensa en las dos partes del todo.</div></section>
 <section class="step" data-step="3"><div class="head"><div class="title">3. Pienso y digo</div></div><div class="workgrid"><div class="workbox"><div class="prompt">Escucha la pregunta, piensa y muestra el resultado solo cuando tengas una respuesta.</div><div id="work3" style="margin-top:20px"></div></div><div class="side"><div class="card"><div class="prompt">Palabra matemática</div><div class="big" style="font-size:1.8rem">AGRUPAR</div><div class="sub">Reunir elementos para formar grupos.</div></div><div class="rule">Construye, representa, explica y comprueba antes de responder.</div></div></div></section>
-<section class="step" data-step="4"><div class="head"><div class="title">4. Calculo</div></div><div class="card"><div class="prompt">Calcula y selecciona cada resultado</div><div class="calcgrid" id="work4"></div><div class="feedback" id="fb4">➕ Usa las parejas numéricas y explica cómo calculas.</div></div></section>
+<section class="step" data-step="4"><div class="head"><div class="title">4. Calculo</div></div><div class="card"><div class="prompt">Encuentra el número que falta en cada pareja del 10.</div><div class="calcgrid" id="work4"></div><div class="feedback" id="fb4">🔴🔵 Construye una parte en el marco de diez y cuenta las casillas que faltan.</div></div></section>
 <section class="step" data-step="5"><div class="head"><div class="title">5. ¿Qué observas?</div></div><div class="workgrid"><div class="workbox"><div class="prompt">Explica por qué podemos cambiar los grupos sin cambiar el total.</div><div id="work5" style="margin-top:20px"></div></div><div class="side"><div class="card"><div class="prompt">Palabra matemática</div><div class="big" style="font-size:1.8rem">AGRUPAR</div><div class="sub">Reunir elementos para formar grupos.</div></div><div class="rule">Construye, representa, explica y comprueba antes de responder.</div></div></div></section>
 <section class="step" data-step="6"><div class="head"><div class="title">6. Problema · Modelo del libro</div></div>
 <div class="book-problem"><h2 class="book-heading">Resolvemos un problema…</h2><p class="book-sub">Problema de práctica relacionado con la página 38; no reproduce literalmente una actividad del libro.</p>
@@ -185,7 +185,7 @@ function build1(){
   htmlTask('69 · Construyo el 10',tenObjects(a,'unidades'),'¿Cuántos elementos hay en total?',10,[8,9,10],1,newTask);
  }else if(DATA.n===37||DATA.n===38){
   const groupA=DATA.n===37?'Colorea los bichos':'Rodea las ovejas';
-  htmlTask((DATA.n===37?'70':'71')+' · '+groupA,tenObjects(a,DATA.n===37?'bichos':'ovejas'),'Forma los grupos '+a+' y '+b+'. ¿Cuál es el total?',10,[8,9,10],1,newTask);
+  htmlTask((DATA.n===37?'70':'71')+' · '+groupA,tenObjects(a,DATA.n===37?'bichos':'ovejas'),'Marca '+a+' '+(DATA.n===37?'bichos':'ovejas')+' en rojo. ¿Cuántos quedan en el otro grupo?',b,[b,Math.max(0,b-1),Math.min(10,b+1)],1,newTask);
   setupObjects(DATA.n===37?'colorear':'rodear',a);
  }else{
   const nums=[9,1,7,3,6,4,5,5,8,2,2,8,4,6,3,7,1,9];
@@ -207,33 +207,31 @@ function build2(){
  }
 }
 function build3(){
- const pair=DATA.items[(challenge+1)%DATA.items.length],a=pair[0],b=pair[1],total=a+b;
- $('#work3').innerHTML='<div class="big" id="bigMemory">'+a+' + '+b+' = ?</div><div class="actions" style="justify-content:center"><button class="action primary" id="reveal">Mostrar resultado</button><button class="action" id="another3">Otro</button></div><div class="rule" style="margin-top:12px">Explica qué representan las partes y el total.</div>';
- $('#reveal').onclick=()=>$('#bigMemory').textContent=a+' + '+b+' = '+total;
+ const pair=DATA.items[(challenge+1)%DATA.items.length],a=pair[0],b=10-a;
+ $('#work3').innerHTML='<div class="big" id="bigMemory">10 = '+a+' + ?</div><div class="rule">Imagina '+a+' fichas rojas en el marco de diez. ¿Cuántas azules necesitas para completarlo?</div><div class="actions" style="justify-content:center"><button class="action primary" id="reveal">Mostrar la pareja</button><button class="action" id="another3">Otro desafío</button></div>';
+ $('#reveal').onclick=()=>{$('#bigMemory').textContent='10 = '+a+' + '+b;$('#reveal').disabled=true};
  $('#another3').onclick=()=>{challenge++;build3()};
 }
 function build4(){
  $('#work4').innerHTML='';
  DATA.items.slice(0,8).forEach((pair,i)=>{
- const a=pair[0],b=pair[1],total=a+b;
- const el=document.createElement('div');el.className='calc';
- el.innerHTML='<div class="eq">'+a+' + '+b+' = ?</div><div class="answers choices" style="grid-template-columns:repeat(3,1fr)"></div>';
- const opts=[total,Math.max(0,total-1),Math.min(10,total+1)];
- [...new Set(opts)].sort((x,y)=>x-y).forEach(v=>{
- const btn=document.createElement('button');btn.className='choice';btn.textContent=v;
- btn.onclick=()=>{const ok=v===total;btn.classList.add(ok?'good':'bad');feedback(4,ok,ok?'Muy bien. Explica la estrategia.':'Comprueba las partes.')};
- el.querySelector('.answers').appendChild(btn);
- });
- $('#work4').appendChild(el);
+  const a=pair[0],missing=10-a,el=document.createElement('div');el.className='calc';
+  el.innerHTML='<div class="eq">'+a+' + ? = 10</div><div class="answers choices" style="grid-template-columns:repeat(3,1fr)"></div>';
+  const opts=[missing,Math.max(0,missing-1),Math.min(10,missing+1)];
+  [...new Set(opts)].sort((x,y)=>x-y).forEach(v=>{const btn=document.createElement('button');btn.className='choice';btn.textContent=v;
+    btn.onclick=()=>{const ok=v===missing;el.querySelectorAll('button').forEach(x=>{x.classList.remove('good','bad')});btn.classList.add(ok?'good':'bad');feedback(4,ok,ok?a+' y '+missing+' forman 10.':'Construye '+a+' en el marco y cuenta los huecos.')} ;
+    el.querySelector('.answers').appendChild(btn);
+  });$('#work4').appendChild(el);
  });
 }
 function build5(){
- const pair=DATA.items[challenge%DATA.items.length],a=pair[0],b=pair[1],total=a+b;
+ const pair=DATA.items[challenge%DATA.items.length],a=pair[0],b=10-a;
  const next=()=>{challenge++;build5()};
- const question=DATA.n===34?'¿Qué ocurre si dividimos una parte en otras dos?':DATA.n===35?'Si tengo una parte del dinero, ¿qué debo buscar?':DATA.n===37?'¿Qué se conserva al cambiar los colores?':DATA.n===38?'¿Qué se conserva al cambiar los grupos de ovejas?':DATA.n===39?'¿Qué pareja completa el 10?':'¿Qué ocurre con el total cuando cambian las partes?';
- const content=DATA.n===34?diagramSVG(total,a,'?'):DATA.n===35?diagramSVG(9,5,'?'):DATA.n===37||DATA.n===38?tenObjects(a,DATA.n===37?'bichos':'ovejas'):diagramSVG(total,a,'?');
- const answer=DATA.n===35?4:DATA.n===34||DATA.n===39?b:total;
- htmlTask(question,content,'Elige la cantidad que falta o el total que se mantiene.',answer,[answer,Math.max(0,answer-1),Math.min(10,answer+1)],5,next);
+ const c=DATA.n===37?'bichos':DATA.n===38?'ovejas':'fichas';
+ const alternate=(a+1)%10||1;
+ const visualization=diagramSVG(10,a,'?')+'<div class="notice">Puedes comprobarlo con el marco de diez 🔴🔵.</div>';
+ htmlTask('¿Cómo cambian las partes si el total sigue siendo 10?',visualization,
+  'Si hay '+a+' '+c+' en un grupo, ¿cuántos quedan en el otro?',b,[b,Math.max(0,b-1),Math.min(10,b+1)],5,next);
 }
 function build6(){let host=$('#problemChoices');[DATA.answer,DATA.answer-1,DATA.answer+1].sort((a,b)=>a-b).forEach(v=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>{let ok=v===DATA.answer;b.classList.add(ok?'good':'bad');feedback(6,ok,ok?'Representa y explica tu solución.':'Representa la situación otra vez.')};host.appendChild(b)})}
 function sizeAnnot(){const cv=$('#annot'),layer=$('#sheetLayer');cv.width=layer.clientWidth*devicePixelRatio;cv.height=layer.clientHeight*devicePixelRatio;cv.style.pointerEvents=annotMode==='eraser'?'auto':'auto';redraw()}
