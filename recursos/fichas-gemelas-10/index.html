@@ -1,0 +1,93 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fichas gemelas · El número 10 · OAOA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@100..400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8f0f7;color:#273d4c;font:16px Arial,sans-serif}
+.toolbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #afcad9;padding:9px 16px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;box-shadow:0 3px 12px #334e6020}
+.toolbar button,.toolbar select,.toolbar a{font:700 15px Arial;padding:9px 14px;border:2px solid #90b4c8;border-radius:10px;background:#fff;color:#19445c;text-decoration:none;cursor:pointer}
+.toolbar button.primary{background:#2378a5;border-color:#2378a5;color:#fff}
+.toolbar .note{font-size:13px;font-weight:700;color:#5a7383}
+.paper{position:relative;width:210mm;height:297mm;margin:17px auto 28px;background:#fff;box-shadow:0 8px 27px #19344b2a;overflow:hidden;padding:15mm 15mm 13mm 19mm}
+.paper::before{content:"";position:absolute;top:39mm;bottom:0;left:8mm;width:5mm;background:#f17869}
+.paper::after{content:"OCTUBRE";position:absolute;right:5mm;top:44mm;writing-mode:vertical-rl;font:700 10pt Arial;color:white;background:#f17b6c;padding:7px 3px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 4mm 6mm 0}
+.logos{display:flex;gap:3mm}.logo{width:12mm;height:12mm;border:1.5px solid #8bc4ce;background:#dbf5f4;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.heading{font:400 18pt "Playwrite ES","Segoe Print",cursive;text-align:center;border-top:1.5px solid #738b95;padding-top:2mm;min-width:70mm}
+.paper-num{text-align:center;position:absolute;bottom:8mm;left:0;right:0;font:12pt Arial;color:#444}
+.prompt{font:400 12.5pt "Playwrite ES","Segoe Print",cursive;margin:0 0 4mm;line-height:1.45}
+.num{font:700 13pt Arial}.book-title{font:700 12pt Georgia;margin-bottom:4mm}.lead{font:400 10pt Georgia;margin:4mm 0}
+.unit-row{display:flex;justify-content:center;width:97mm;margin:2mm auto 6mm;border:1.5px solid #525b60}
+.unit-row span{flex:1;height:8mm;border-right:1px solid #575f63;display:grid;place-items:center;font:700 11pt Georgia}.unit-row span:last-child{border:0}
+.ten-rod{margin:3mm auto 11mm;width:95mm;height:11mm;background:#f28b65;border:2px solid #8b6a5a;display:grid;place-items:center;font:700 14pt Georgia}
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);border:1.7px solid #48545a}
+.grid10 .square{display:grid;place-items:center;border:1px solid #57626a;position:relative;background:#fff}
+.grid10.empty{width:120mm;height:49mm;margin:6mm auto 9mm}
+.grid10.circles{width:50mm;height:22mm}
+.grid10.vertical{width:21mm;height:51mm;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr)}
+.circle{width:72%;aspect-ratio:1;border:1.8px solid #5b636b;border-radius:50%;display:block;background:white}
+.circle.red{background:#e9766e}.circle.blue{background:#72a7d5}
+.pair-title{font:400 12.5pt "Playwrite ES","Segoe Print",cursive;color:#c55b56;text-align:center;margin:5mm auto}
+.pair-boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:10mm 7mm;max-width:170mm;margin:auto}
+.pair-box{grid-column:span 2;width:37mm;height:18mm;border:1.5px solid #58616a;display:flex;align-items:center;justify-content:center;font:700 20pt Georgia;gap:8px}
+.pair-box:nth-child(4){grid-column:2/span 2}.pair-box:nth-child(5){grid-column:4/span 2}
+.pair-box .blank{width:12mm;border-bottom:1px solid #b9b9b9;height:12mm;display:inline-block}
+.pair-box .given{font-size:18pt}
+.group-37,.group-38{position:relative;width:100%;height:222mm}
+.exercise{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4mm}
+.exercise .sum{border:1.6px solid #3c4650;font:700 16pt Georgia;padding:2mm 4mm;min-width:35mm;text-align:center}
+.exercise.tl{left:5mm;top:4mm}.exercise.tr{right:6mm;top:4mm}
+.exercise.mid{left:50%;top:78mm;transform:translateX(-50%)}
+.exercise.bl{left:6mm;top:155mm}.exercise.br{right:7mm;top:155mm}
+.group-37 .exercise.tl{left:7mm}.group-37 .exercise.tr{right:3mm}
+.group-37 .exercise.mid{top:74mm}.group-37 .exercise.bl,.group-37 .exercise.br{top:151mm}
+.group-37 .exercise.tr .grid10{width:21mm;height:53mm;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr)}
+.group-37 .exercise.bl .grid10{width:21mm;height:53mm;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr)}
+.group-38 .exercise.mid{top:82mm}.group-38 .exercise.bl,.group-38 .exercise.br{top:153mm}
+.flock{width:70mm;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:1mm}
+.sheep{width:12mm;height:12mm;display:grid;place-items:center;font-size:20pt;line-height:1;border:1px solid transparent}
+.hunt{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:4.7mm 2mm;margin:8mm 2mm 9mm;text-align:center}
+.hunt span{font:400 21pt "Playwrite ES",Arial,sans-serif;line-height:1.7}
+.complement-title{font:400 12.7pt "Playwrite ES",cursive;color:#bf514d;margin:4mm 0 3mm}
+.complements{display:grid;grid-template-columns:1fr 1fr;gap:5mm 4mm;margin:2mm 2mm}
+.comp{border:1.6px solid #ef8d80;min-height:17mm;display:grid;place-items:center;font:700 17pt Georgia}
+.footer-note{position:absolute;bottom:13mm;left:20mm;font:italic 9pt Arial;color:#6b7982}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:white}.toolbar{display:none!important}.paper{margin:0;box-shadow:none;page-break-after:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:850px){.paper{transform:scale(.75);transform-origin:top center;margin-bottom:-60mm}}@media(max-width:600px){.paper{transform:scale(.48);margin-left:calc(50% - 105mm);margin-bottom:-140mm}}
+</style></head>
+<body><div class="toolbar"><a href="../">← Recursos</a><label for="pagina"><strong>Ficha gemela</strong></label><select id="pagina"><option value="36">36 · Construimos el 10</option><option value="37">37 · Coloreo fichas</option><option value="38">38 · Agrupo ovejas</option><option value="39">39 · Cazo el 10</option></select><button class="primary" id="change">🔀 Cambiar cantidades</button><button id="print">🖨️ Imprimir / PDF</button><span class="note" id="version"></span></div>
+<article class="paper" id="paper"><div class="top"><div class="logos"><span class="logo">🏠</span><span class="logo">🏫</span></div><div class="heading">El número 10</div><span class="logo">🔟</span></div><div id="contents"></div><div class="footer-note">Ficha gemela · Mismo esquema, cantidades distintas</div><div class="paper-num" id="folio">36</div></article>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+let page=[36,37,38,39].includes(+params.get('pagina'))?+params.get('pagina'):36,version=0;
+$('pagina').value=page;
+function shuffled(seed){let x=(Math.imul(seed+31,1664525)+1013904223)>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
+function numbers(seed){let arr=[1,2,3,4,5,6,7,8,9],rand=shuffled(seed);for(let i=arr.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function frame(n=0,mode='empty',vertical=false){return '<div class="grid10 '+(mode==='empty'?'empty':'circles')+(vertical?' vertical':'')+'">'+Array.from({length:10},(_,i)=>'<span class="square">'+(mode==='empty'?'':'<span class="circle '+(mode==='example'?(i<n?'red':'blue'):'')+'"></span>')+'</span>').join('')+'</div>'}
+function exercise(pos,n,kind,example=false){return '<div class="exercise '+pos+'"><div class="sum">'+n+' + '+(10-n)+'</div>'+(kind==='sheep'?'<div class="flock">'+Array.from({length:10},()=>'<span class="sheep" aria-hidden="true">🐑</span>').join('')+'</div>':frame(n,example?'example':'blank',pos==='tr'||pos==='bl'))+'</div>'}
+function build36(p){
+ const arr=numbers(100+version*17),known=arr.slice(0,5);
+ return '<div class="book-title">UNO <span style="border:1px solid #333;padding:2px 6px">1</span></div><div class="book-title">Cada 10 de 1, formamos un 10.</div><div class="unit-row">'+Array.from({length:10},()=>'<span>1</span>').join('')+'</div><p class="lead" style="text-align:center">Ahora tenemos una vez 10.</p><div class="ten-rod">10</div><p class="prompt">69.- Coloca las fichas y completa el 10. 🖐️🖐️</p>'+frame(0,'empty')+'<div class="pair-title">¿Cuáles son las parejas del 10?</div><div class="pair-boxes">'+known.map(n=>'<div class="pair-box"><span class="given">'+n+'</span><span>+</span><span class="blank"></span></div>').join('')+'</div>';
+}
+function build37(){
+ const ns=numbers(370+version*37).slice(0,5),pos=['tl','tr','mid','bl','br'];
+ return '<p class="prompt">70.- Colorea las fichas según se indica. 🖍️</p><div class="group-37">'+ns.map((n,i)=>exercise(pos[i],n,'circles',i===1&&version===0)).join('')+'</div>';
+}
+function build38(){
+ const ns=numbers(380+version*41).slice(0,5),pos=['tl','tr','mid','bl','br'];
+ return '<p class="prompt">71.- Rodea las ovejas según se indica. 🖍️</p><div class="group-38">'+ns.map((n,i)=>exercise(pos[i],n,'sheep')).join('')+'</div>';
+}
+function build39(){
+ const ns=numbers(390+version*29),rng=shuffled(303+version*71),hunt=[];
+ for(let row=0;row<6;row++){let r=[];for(let j=0;j<3;j++){const v=1+Math.floor(rng()*9);r.push(v,10-v)}r.splice(2,0,1+Math.floor(rng()*9));hunt.push(...r)}
+ return '<p class="prompt">72.- Caza el número 10. ✏️</p><div class="hunt">'+hunt.map(v=>'<span>'+v+'</span>').join('')+'</div><div class="complement-title">73.- ¿Cuánto falta para llegar a 10?</div><p class="lead">Completar al número 10.</p><div class="complements">'+ns.slice(0,4).map(n=>'<div class="comp">10 = '+n+' + ____</div>').join('')+'</div>';
+}
+function render(){
+ $('folio').textContent=page;$('version').textContent='Variante '+(version+1)+' · Todas las parejas suman 10';
+ $('contents').innerHTML=page===36?build36():page===37?build37():page===38?build38():build39();
+}
+$('pagina').onchange=e=>{page=+e.target.value;version=0;history.replaceState(null,'','?pagina='+page);render()};
+$('change').onclick=()=>{version++;render()};
+$('print').onclick=()=>window.print();
+render();
+})();
+</script></body></html>
