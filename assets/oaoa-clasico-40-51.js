@@ -192,13 +192,19 @@ function normalizedOperation(value){return String(value||'').replace(/[−–—
 function checkProblemOperation(value,x){
  const cleaned=normalizedOperation(value);
  if(!/^\d+(?:[+\-]\d+)+(?:=\d+)?$/.test(cleaned))return false;
- const parts=cleaned.split('=');
- if(parts.length>2)return false;
- const operands=parts[0].match(/\d+|[+\-]/g);
- if(!operands||operands.length<3)return false;
- let result=Number(operands[0]),type=x.op==='sum'?'+':'-';
- for(let i=1;i<operands.length;i+=2){if(operands[i]!==type)return false;const n=Number(operands[i+1]);result=type==='+'?result+n:result-n}
- return result===x.answer&&(parts.length===1||Number(parts[1])===x.answer);
+ const sections=cleaned.split('=');
+ if(sections.length>2)return false;
+ const tokens=sections[0].match(/\d+|[+\-]/g);
+ if(!tokens||tokens.length<3||tokens.length%2===0)return false;
+ const values=[],operators=[];
+ tokens.forEach((v,i)=>{if(i%2===0)values.push(Number(v));else operators.push(v)});
+ const sign=x.op==='sum'?'+':'-';
+ if(operators.some(op=>op!==sign))return false;
+ let result=values[0];
+ for(let i=1;i<values.length;i++)result=sign==='+'?result+values[i]:result-values[i];
+ if(result!==x.answer||(sections.length===2&&Number(sections[1])!==x.answer))return false;
+ if(x.op==='sub')return values.length===2&&values[0]===x.total&&values[1]===x.known;
+ return values.includes(x.known)&&values.reduce((a,b)=>a+b,0)===x.total;
 }
 $('#bookCheck').onclick=()=>{
  const x=problemData[p],picked=$('input[name="operation"]:checked')?.value;
