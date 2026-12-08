@@ -157,3 +157,12 @@
 
 
 .book-problem #problemAnswers{justify-content:center;gap:8px;display:flex;flex-wrap:wrap}.book-problem #problemAnswers .choice{min-width:60px;font-size:1.28rem;padding:10px 12px}.book-problem #problemAnswers .choice.good{background:#dff4e7;border-color:#56a276}.book-problem .book-feedback.feedback{padding:10px;margin:12px 0}.book-problem .book-side{min-width:0}
+
+/* Ficha original: UNA sola página A4, sin visor del libro completo. */
+.step[data-step="7"] .viewer{display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:10px;background:#dfe8ed}
+.step[data-step="7"] .sheet-layer{width:min(720px,100%);height:auto;min-height:0;display:block;position:relative}
+.step[data-step="7"] .math-single-sheet{position:relative;display:block;aspect-ratio:595.2 / 841.68;width:100%;height:auto;min-height:0;margin:0 auto;background:white;border:2px solid #acbfd0;box-shadow:0 6px 17px #21354924;overflow:hidden}
+.step[data-step="7"] .oaoa-original-single-page{display:block;width:100%;height:100%;object-fit:contain}
+.step[data-step="7"] .math-single-sheet canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none}
+.step[data-step="7"] .tools .control{max-width:100%;word-break:normal;white-space:normal}
+@media(max-width:850px){.step[data-step="7"] .sheet-stage{grid-template-columns:1fr;height:auto}.step[data-step="7"] .viewer{height:auto;max-height:65vh}.step[data-step="7"] .sheet-layer{width:min(550px,100%)}}
