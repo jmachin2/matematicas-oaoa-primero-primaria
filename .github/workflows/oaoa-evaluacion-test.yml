@@ -54,11 +54,14 @@ jobs:
             w.find_element(By.ID,'length').find_element(By.CSS_SELECTOR,'option[value="2"]').click()
             w.find_element(By.ID,'generate').click()
             assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper'))==2,"Configurable extension failed"
-            w.find_element(By.ID,'another').click()
-            assert "v2" in w.find_element(By.ID,'status').text,"Version change failed"
+            assert not w.find_element(By.ID,'another').is_enabled(),"Unvalidated variants must not be enabled"
             w.find_element(By.ID,'end').clear();w.find_element(By.ID,'end').send_keys("10")
             w.find_element(By.ID,'generate').click()
-            assert "Prueba v2" in w.find_element(By.ID,'status').text or "No hay" in w.find_element(By.ID,'status').text
+            assert "Prueba v1" in w.find_element(By.ID,'status').text or "No hay" in w.find_element(By.ID,'status').text
+            w.find_element(By.ID,"start").clear();w.find_element(By.ID,"start").send_keys("40")
+            w.find_element(By.ID,"end").clear();w.find_element(By.ID,"end").send_keys("41")
+            w.find_element(By.ID,"generate").click()
+            assert "2 páginas" in w.find_element(By.ID,"status").text or "No hay" in w.find_element(By.ID,"status").text,"Range filter 40-41"
             errors=[x['message'] for x in w.get_log('browser') if x['level']=='SEVERE' and 'favicon' not in x['message']]
             assert not errors,errors[:3]
             print("GENERATOR AUDIT PASSED")
