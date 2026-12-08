@@ -81,3 +81,5 @@
 .math-inspect{font-size:15px;line-height:1.6}
 @media(max-width:850px){.math-columns{grid-template-columns:1fr}.math-sheet-view iframe{height:440px}}
 @media print{body{overflow:visible!important}.app{display:block;height:auto!important}.topbar,.tabs-wrap,.teacher-modal,.ten-tool-modal,.badge,.tools,.math-tools,.noprint{display:none!important}.step{display:none!important}.step[data-step="8"]{display:block!important;overflow:visible!important}.main{overflow:visible!important;height:auto!important}.math-paper{border:0;max-width:none}}
+
+#app{height:100vh;min-height:0}.math-sheet-view{height:100%;min-height:480px}.math-sheet-view iframe{height:100%}.math-rods .math-rod{max-width:100%}@media print{#app{height:auto}.math-paper{page-break-inside:avoid}}
