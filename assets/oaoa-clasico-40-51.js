@@ -151,12 +151,14 @@ $('#bookHelp').onclick=()=>{
 function normalizedOperation(value){return String(value||'').replace(/[−–—]/g,'-').replace(/×/g,'*').replace(/\s/g,'').replace(/€/g,'').toLowerCase()}
 function checkProblemOperation(value,x){
  const cleaned=normalizedOperation(value);
- if(!cleaned)return false;
- const matches=cleaned.match(/^(\d+)([+\-])(\d+)(?:=(\d+))?$/);
- if(!matches)return false;
- const a=Number(matches[1]),op=matches[2],b=Number(matches[3]),result=matches[4]===undefined?null:Number(matches[4]);
- const calculated=op==='+'?a+b:a-b;
- return calculated===x.answer&&(result===null||result===x.answer)&&(op===(x.op==='sum'?'+':'-'));
+ if(!/^\d+(?:[+\-]\d+)+(?:=\d+)?$/.test(cleaned))return false;
+ const parts=cleaned.split('=');
+ if(parts.length>2)return false;
+ const operands=parts[0].match(/\d+|[+\-]/g);
+ if(!operands||operands.length<3)return false;
+ let result=Number(operands[0]),type=x.op==='sum'?'+':'-';
+ for(let i=1;i<operands.length;i+=2){if(operands[i]!==type)return false;const n=Number(operands[i+1]);result=type==='+'?result+n:result-n}
+ return result===x.answer&&(parts.length===1||Number(parts[1])===x.answer);
 }
 $('#bookCheck').onclick=()=>{
  const x=problemData[p],picked=$('input[name="operation"]:checked')?.value;
