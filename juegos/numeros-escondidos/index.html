@@ -150,9 +150,55 @@ main{width:min(1550px,100%);grid-template-columns:minmax(0,1.52fr) minmax(330px,
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const colors={1:'#f7f4ec',2:'#d95757',3:'#9acb6a',4:'#ed9abc',5:'#edda4a',6:'#2d7b4d',7:'#202020',8:'#8b5a35',9:'#337bb4',10:'#e58d32'};
-const state={target:8,pairs:[],hidden:[],solved:new Set(),active:null,clue:0,round:0,sound:false};
+const state={target:8,pairs:[],hidden:[],solved:new Set(),active:null,clue:0,round:0,sound:true,lastSolved:null};
+
 let audio=null;
-function tone(correct){if(!state.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.type='sine';osc.frequency.value=correct?880:240;gain.gain.setValueAtTime(.035,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.22);osc.start();osc.stop(audio.currentTime+.23)}catch(_e){}}
+function context(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});return audio}catch(_e){return null}}
+function note(frequency,start,duration,volume=.07,shape='sine'){
+ if(!state.sound)return;const ctx=context();if(!ctx)return;
+ try{const o=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime+start;
+ o.type=shape;o.frequency.setValueAtTime(frequency,now);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.017);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(gain);gain.connect(ctx.destination);o.start(now);o.stop(now+duration+.01)}catch(_e){}
+}
+function soundFx(type){
+ if(!state.sound)return;
+ if(type==='select'){note(525,0,.09,.028,'triangle');note(720,.075,.13,.025)}
+ if(type==='hint'){note(570,0,.12,.038);note(760,.09,.15,.035)}
+ if(type==='wrong'){note(350,0,.15,.035,'triangle');note(280,.13,.21,.03,'triangle')}
+ if(type==='correct'){note(660,0,.19,.075);note(880,.12,.2,.08);note(1100,.24,.25,.07)}
+ if(type==='win'){[523,659,784,1047,1318].forEach((f,i)=>note(f,i*.13,.43,.075))}
+ if(type==='start'){note(523,0,.12,.035);note(659,.1,.16,.038)}
+}
+function tone(correct){soundFx(correct?'correct':'wrong')}
+const reducedMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lightWave(kind='ok'){
+ const light=$('#lightFlash');light.className='light-flash '+kind;
+ void light.offsetWidth;
+ if(!reducedMotion())setTimeout(()=>{light.className='light-flash'},740);
+}
+function sparkle({large=false}={}){
+ if(reducedMotion())return;
+ const host=$('#gameEffects'),anchor=document.querySelector('.math-row.just-solved')||$('#targetNumber');
+ const rect=anchor.getBoundingClientRect();const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ const size=large?42:16;
+ for(let i=0;i<size;i++){
+  const el=document.createElement('span');el.className='fx-star';el.textContent=['✦','★','✧','✳'][i%4];
+  const angle=(Math.PI*2*i/size)+Math.random()*.32,dist=(large?160:65)+Math.random()*(large?240:95);
+  el.style.setProperty('--x',(x+(Math.random()-.5)*60)+'px');
+  el.style.setProperty('--y',(y+(Math.random()-.5)*45)+'px');
+  el.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');el.style.setProperty('--dy',(Math.sin(angle)*dist)+'px');
+  el.style.setProperty('--turn',((Math.random()-.5)*540)+'deg');
+  el.style.setProperty('--size',(large?19:16)+Math.round(Math.random()*17)+'px');
+  el.style.setProperty('--color',['#ffd96c','#60e4cb','#73cfff','#ba9af9'][i%4]);
+  host.appendChild(el);setTimeout(()=>el.remove(),1150);
+ }
+}
+function missionToast(){
+ const el=$('#missionToast');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ setTimeout(()=>el.classList.remove('show'),2450)
+}
 function result(msg,kind=''){let e=$('#feedback');e.textContent=msg;e.className='status'+(kind?' '+kind:'');$('#srUpdates').textContent=msg}
 function availablePairs(n,allowZero){let list=[];for(let a=n;a>=0;a--){let b=n-a;if(!allowZero&&(!a||!b))continue;if(a>=b)list.push([a,b])}return list}
 function makePairs(n){
@@ -168,18 +214,34 @@ function coverings(){let n=Math.min(5,Number($('#coverCount').value));let spots=
 function hiddenAt(row,side){return state.hidden.find(h=>h.row===row&&h.side===side)}
 function isSolved(row,side){return state.solved.has(row+'-'+side)}
 function coverId(h){return h.row+'-'+h.side}
-function boardHTML(){const all=$('#showAnswers').checked;$('#targetNumber').textContent=state.target;$('#equations').innerHTML=state.pairs.map((pair,r)=>'<div class="math-row'+(state.active&&state.active.row===r?' active':'')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?' solved':'')+'" data-row="'+r+'">'+pair.map((v,side)=>'<div class="digit-box"><span>'+v+'</span>'+(hiddenAt(r,side)&&!isSolved(r,side)&&!all?'<button class="cover'+(state.active&&state.active.row===r&&state.active.side===side?' is-active':'')+'" type="button" data-cover="'+r+'-'+side+'" aria-label="Tapa de la fila '+(r+1)+', lado '+(side===0?'izquierdo':'derecho')+'">?<span class="sr"> Abrir desafío</span></button>':'')+'</div>').join('<span class="plus">+</span>')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?'<span class="row-status" aria-label="Resuelto">✓</span>':'')+'</div>').join('');
+function boardHTML(){const all=$('#showAnswers').checked;$('#targetNumber').textContent=state.target;$('#equations').innerHTML=state.pairs.map((pair,r)=>'<div class="math-row'+(state.active&&state.active.row===r?' active':'')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?' solved':'')+(state.lastSolved===r?' just-solved':'')+'" data-row="'+r+'">'+pair.map((v,side)=>'<div class="digit-box"><span>'+v+'</span>'+(hiddenAt(r,side)&&!isSolved(r,side)&&!all?'<button class="cover'+(state.active&&state.active.row===r&&state.active.side===side?' is-active':'')+'" type="button" data-cover="'+r+'-'+side+'" aria-label="Tapa de la fila '+(r+1)+', lado '+(side===0?'izquierdo':'derecho')+'">?<span class="sr"> Abrir desafío</span></button>':'')+'</div>').join('<span class="plus">+</span>')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?'<span class="row-status" aria-label="Resuelto">✓</span>':'')+'</div>').join('');
 $$('[data-cover]').forEach(b=>b.onclick=()=>{let [r,side]=b.dataset.cover.split('-').map(Number);choose(r,side)});
 $('#progress').textContent='Descubiertos: '+state.solved.size+' / '+state.hidden.length;
+ const pct=state.hidden.length?Math.round(100*state.solved.size/state.hidden.length):0;
+ $('#progressFill').style.width=pct+'%';
+ $('#progressTrack').setAttribute('aria-valuenow',String(pct));
+ $('#gameLights').innerHTML=Array.from({length:state.hidden.length},(_,i)=>'<span class="game-light'+(i<state.solved.size?' lit':i===state.solved.size?' current':'')+'" aria-hidden="true"></span>').join('');
+
 }
 function options(){let a=$('#answers');a.innerHTML='';if(!state.active||isSolved(state.active.row,state.active.side))return;const ans=state.pairs[state.active.row][state.active.side];let opts=[Math.max(0,ans-2),Math.max(0,ans-1),ans,Math.min(10,ans+1),Math.min(10,ans+2)].filter((v,i,list)=>list.indexOf(v)===i);for(let n=0;opts.length<5&&n<=10;n++)if(!opts.includes(n))opts.push(n);opts.sort((a,b)=>a-b);opts.forEach(n=>{let b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-label','Responder '+n);b.dataset.answer=n;b.onclick=()=>answer(n,b);a.appendChild(b)})}
-function choose(row,side){state.active={row,side};state.clue=0;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();options();const known=state.pairs[row][1-side];result('Fila '+(row+1)+': ¿qué número falta para formar '+state.target+' con '+known+'? Explícalo antes de comprobar.')}
-function finishRow(correct){if(!state.active)return;let {row,side}=state.active,value=state.pairs[row][side],known=state.pairs[row][1-side];state.solved.add(coverId(state.active));state.active=null;boardHTML();$('#answers').innerHTML='';$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');result('✓ ¡Descubierto! Falta '+value+' porque '+value+' y '+known+' forman '+state.target+'.'+(state.solved.size===state.hidden.length?' ¡Misión completada!':''),'success');tone(correct)}
-function answer(n,b){if(!state.active)return;const ans=state.pairs[state.active.row][state.active.side];if(n===ans){b.classList.add('correct');finishRow(true)}else{b.classList.add('wrong');result('Ese número no completa el total. Piensa cuántos faltan para llegar a '+state.target+'.','error');tone(false)}}
-function clue(){if(!state.active){result('Primero pulsa una tapa con interrogante.');return}const {row,side}=state.active,part=state.pairs[row][1-side],missing=state.pairs[row][side];state.clue++;let text=missing===part?'Es un doble: las dos partes son iguales.':state.clue===1?'Empieza en '+part+' y cuenta hasta '+state.target+'. ¿Cuántos pasos das?':'Piensa en el total '+state.target+' y en la parte conocida '+part+'. Usa las regletas para buscar la diferencia.';$('#clue').textContent='💡 '+text;$('#clue').classList.remove('hidden')}
+function choose(row,side){soundFx('select');state.active={row,side};state.clue=0;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();options();const known=state.pairs[row][1-side];result('Fila '+(row+1)+': ¿qué número falta para formar '+state.target+' con '+known+'? Explícalo antes de comprobar.')}
+function finishRow(correct){
+ if(!state.active)return;
+ const {row,side}=state.active,value=state.pairs[row][side],known=state.pairs[row][1-side];
+ state.solved.add(coverId(state.active));state.active=null;state.lastSolved=row;
+ boardHTML();$('#answers').innerHTML='';
+ $('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');
+ const won=state.solved.size===state.hidden.length;
+ result('✓ ¡Descubierto! Falta '+value+' porque '+value+' y '+known+' forman '+state.target+'.'+(won?' ¡Misión completada!':''),'success');
+ if(won){soundFx('win');lightWave('ok');sparkle({large:true});missionToast()}
+ else{soundFx('correct');lightWave('ok');sparkle()}
+ setTimeout(()=>{if(state.lastSolved===row){state.lastSolved=null;const e=document.querySelector('.math-row[data-row="'+row+'"]');if(e)e.classList.remove('just-solved')}},820)
+}
+function answer(n,b){if(!state.active)return;const ans=state.pairs[state.active.row][state.active.side];if(n===ans){b.classList.add('correct');finishRow(true)}else{b.classList.add('wrong');result('Ese número no completa el total. Piensa cuántos faltan para llegar a '+state.target+'.','error');soundFx('wrong');lightWave('bad')}}
+function clue(){if(state.active)soundFx('hint');if(!state.active){result('Primero pulsa una tapa con interrogante.');return}const {row,side}=state.active,part=state.pairs[row][1-side],missing=state.pairs[row][side];state.clue++;let text=missing===part?'Es un doble: las dos partes son iguales.':state.clue===1?'Empieza en '+part+' y cuenta hasta '+state.target+'. ¿Cuántos pasos das?':'Piensa en el total '+state.target+' y en la parte conocida '+part+'. Usa las regletas para buscar la diferencia.';$('#clue').textContent='💡 '+text;$('#clue').classList.remove('hidden')}
 function rod(n,label){if(n<1||n>10)return '<span class="rod hollow" style="--len:1">0</span>';return '<span class="rod" style="--len:'+n+';--rod-color:'+colors[n]+'" title="Regleta '+n+'">'+label+'</span>'}
 function showRods(){if(!state.active){result('Primero pulsa una tapa.');return}const {row,side}=state.active,known=state.pairs[row][1-side],miss=state.pairs[row][side],help=$('#rodHelp');help.classList.toggle('hidden');if(help.classList.contains('hidden'))return;help.innerHTML='<div class="rod-pair"><div class="rod-row"><b>Todo</b>'+rod(state.target,state.target)+'</div><div class="rod-row"><b>Partes</b>'+rod(known,known)+'<span class="rod hollow" style="--len:'+Math.max(1,miss)+'">?</span></div></div><p class="foot-note">La regleta que falta debe completar la misma longitud del total.</p>'}
-function newRound({reset=false}={}){if(!reset)state.round++;if($('#randomTarget').checked)state.target=7+Math.floor(Math.random()*4);state.pairs=makePairs(state.target);state.hidden=coverings();state.solved=new Set;state.active=null;state.clue=0;$('#showAnswers').checked=false;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();$('#answers').innerHTML='';result('Busca las tapas con interrogante. Explica qué parte falta para formar '+state.target+'.');$$('[data-target]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===state.target))}
+function newRound({reset=false}={}){if(!reset){state.round++;soundFx('start')}if($('#randomTarget').checked)state.target=7+Math.floor(Math.random()*4);state.pairs=makePairs(state.target);state.hidden=coverings();state.solved=new Set;state.active=null;state.lastSolved=null;state.clue=0;$('#showAnswers').checked=false;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();$('#answers').innerHTML='';result('Busca las tapas con interrogante. Explica qué parte falta para formar '+state.target+'.');$$('[data-target]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===state.target))}
 $$('[data-target]').forEach(b=>b.onclick=()=>{state.target=Number(b.dataset.target);state.round=0;newRound({reset:true})});
 $('#newRound').onclick=()=>newRound();
 $('#resetRound').onclick=()=>newRound({reset:true});
@@ -190,13 +252,14 @@ $('#teacherBtn').onclick=()=>{let box=$('#teacherAdvanced'),open=box.hidden;box.
 $('#showAnswers').onchange=()=>{boardHTML();if($('#showAnswers').checked)result('Modo preparación: números visibles. Desmarca la opción para volver a taparlos.');else result('Tapas colocadas. Pulsa una para responder.');options()};
 $('#revealBtn').onclick=()=>{if(!state.active){result('Selecciona primero una tapa.');return}if(!$('#teacherReveal').checked){result('Para destapar directamente, el docente debe activar «Permitir destapar sin responder» en Ajustes docentes.');return}finishRow(true)};
 $('#hintBtn').onclick=clue;$('#rodBtn').onclick=showRods;
-$('#soundBtn').onclick=()=>{state.sound=!state.sound;$('#soundBtn').textContent=state.sound?'🔊 Sonido':'🔇 Sonido';$('#soundBtn').setAttribute('aria-pressed',String(state.sound))};
+$('#soundBtn').onclick=()=>{state.sound=!state.sound;$('#soundBtn').textContent=state.sound?'🔊 Sonido activado':'🔇 Sonido desactivado';if(state.sound)soundFx('select');$('#soundBtn').setAttribute('aria-pressed',String(state.sound))};
 $('#fullBtn').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.();return}document.documentElement.requestFullscreen?.().catch(()=>result('La pantalla completa no está disponible en este navegador.'))};
 function printPage(kind){const title=kind==='board'?'Los números escondidos · Tablero reutilizable':'Los números escondidos · Tapas para recortar';const w=window.open('','_blank');if(!w){result('El navegador ha bloqueado la ventana de impresión. Permite ventanas emergentes.','error');return}
 const row='<div class="paper-row"><div class="square"></div><strong>+</strong><div class="square"></div></div>';
 const body=kind==='board'?'<header><h1>🔎 Los números escondidos</h1><div class="paper-target">NÚMERO OBJETIVO <span></span></div></header><main>'+row.repeat(5)+'</main>':'<h1>Tapas para recortar · Los números escondidos</h1><div class="paper-covers"><div>?</div><div>?</div><div>?</div></div>';
 w.document.open();w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 landscape;margin:11mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111;background:#fff}h1{font-size:27pt;margin:0 0 6mm}header{display:flex;align-items:center;justify-content:space-between}main{display:grid;gap:4mm}.paper-target{font-size:13pt;font-weight:bold;display:flex;gap:4mm;align-items:center}.paper-target span{display:inline-block;width:25mm;height:25mm;border:3px solid #111;border-radius:4mm}.paper-row{height:28mm;display:flex;align-items:center;justify-content:center;gap:15mm;border:2px solid #111;border-radius:4mm}.paper-row .square{height:22mm;width:22mm;border:3px solid #111;border-radius:2mm}.paper-row strong{font-size:32pt}.paper-covers{display:flex;gap:20mm;align-items:center;justify-content:space-around;margin-top:33mm}.paper-covers div{width:57mm;height:57mm;border:5px solid #111;border-radius:50%;display:grid;place-items:center;font-size:92pt;font-weight:900;background:#fff}.paper-covers div:last-child{margin-left:3mm}@media print{html,body{width:100%;height:auto}}</style></head><body>'+body+'</body></html>');w.document.close();w.onload=()=>{w.focus();w.print()}}
 $('#printBoard').onclick=()=>printPage('board');$('#printCovers').onclick=()=>printPage('covers');
+$('#soundBtn').textContent='🔊 Sonido activado';$('#soundBtn').setAttribute('aria-pressed','true');
 newRound({reset:true});
 })();
 </script>
