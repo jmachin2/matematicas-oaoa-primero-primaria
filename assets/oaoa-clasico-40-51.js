@@ -98,20 +98,18 @@ function buildProblem(){
  +'<div id="bookHelpText" class="notice" style="display:none"></div></div>'
 }
 function buildSheet(){
- const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';
- const preview='https://drive.google.com/file/d/'+id+'/preview';
- const external='https://drive.google.com/file/d/'+id+'/view';
- const pdf='https://drive.google.com/uc?export=download&id='+id+'#page='+p;
- return '<div class="sheet-stage"><div class="viewer"><div class="sheet-layer" id="sheetLayer">'
- +'<div class="math-sheet-view" id="mathSheet"><iframe id="originalFrame" loading="lazy" title="Libro original OAOA, buscar la página '+p+'" src="'+preview+'"></iframe><canvas id="annot" aria-label="Anotación digital sobre la ficha"></canvas></div></div></div>'
- +'<aside class="tools"><h3>Libro original · Página '+p+'</h3>'
- +'<div class="notice"><strong>Selecciona la página '+p+' en el PDF.</strong> El visor de Google Drive puede abrir el documento al principio. Usa el modo «Navegar» para desplazarte, o abre la página en el lector PDF del dispositivo.</div>'
- +'<div class="tool-grid"><button class="toolbtn active" data-tool="navigate">↕ Navegar</button><button class="toolbtn" data-tool="pen">✏️ Lápiz</button><button class="toolbtn" data-tool="highlight">🖍️ Resaltar</button><button class="toolbtn" data-tool="check">✓ Marca</button><button class="toolbtn" data-tool="eraser">⌫ Goma</button><button class="toolbtn" id="undoAnnot">↶ Deshacer</button><button class="toolbtn" id="clearAnnot">🧹 Limpiar</button></div>'
- +'<div class="math-tools"><button type="button" class="math-btn primary" id="previewMode">Visor Drive</button><button type="button" class="math-btn" id="nativeMode">Lector PDF</button></div>'
- +'<a class="control" href="'+external+'" target="_blank" rel="noopener">↗ Abrir el libro en Google Drive</a>'
- +'<a class="control" href="'+pdf+'" target="_blank" rel="noopener">↗ Intentar abrir en la página '+p+'</a>'
- +'<p class="sub" id="sheetStatus">Si un visor no carga, utiliza el otro o abre el documento en una pestaña independiente.</p>'
- +'</aside></div>'
+const image='../assets/paginas-originales/pagina-'+p+'.webp';
+const pdf='../assets/paginas-originales/pagina-'+p+'.pdf';
+return '<div class="sheet-stage"><div class="viewer"><div class="sheet-layer" id="sheetLayer">'
++'<div class="math-sheet-view math-single-sheet" id="mathSheet"><img id="originalPageImage" class="oaoa-original-single-page" src="'+image+'" alt="Página original '+p+' del libro OAOA, una sola hoja" loading="eager">'
++'<canvas id="annot" aria-label="Anotación digital sobre la ficha individual"></canvas></div></div></div>'
++'<aside class="tools"><h3>Ficha original · Página '+p+'</h3>'
++'<div class="notice">Aquí se muestra <strong>únicamente la página '+p+'</strong> del libro OAOA. Puedes señalar y escribir sobre la imagen con las herramientas de pizarra.</div>'
++'<div class="tool-grid"><button class="toolbtn active" data-tool="navigate">↕ Navegar</button><button class="toolbtn" data-tool="pen">✏️ Lápiz</button><button class="toolbtn" data-tool="highlight">🖍️ Resaltar</button><button class="toolbtn" data-tool="check">✓ Marca</button><button class="toolbtn" data-tool="eraser">⌫ Goma</button><button class="toolbtn" id="undoAnnot">↶ Deshacer</button><button class="toolbtn" id="clearAnnot">🧹 Limpiar</button></div>'
++'<a class="control" href="'+pdf+'" target="_blank" rel="noopener">📄 Abrir PDF de esta página (1 hoja)</a>'
++'<a class="control" href="'+pdf+'" download="OAOA_pagina_'+p+'.pdf">⬇ Descargar solo la página '+p+'</a>'
++'<p class="sub" id="sheetStatus">Original del libro · una página · formato A4.</p>'
++'</aside></div>';
 }
 function printExercises(){if(d.kind==='family')return d.families.map(([a,b])=>a+' + '+b+' = ____　 '+(a+b)+' − '+a+' = ____　 '+(a+b)+' − '+b+' = ____');
 if(d.kind==='money'||d.kind==='moneymental')return d.sacks.slice(0,5).map(x=>x.join(' € + ')+' € = ____ €');
@@ -186,9 +184,8 @@ $('#bookReset').onclick=()=>{
  $('#bookHelpText').style.display='none';
 };
 $('#bookPrint').onclick=()=>{document.body.classList.add('printing-problem');try{window.print()}finally{const reset=()=>document.body.classList.remove('printing-problem');window.addEventListener('afterprint',reset,{once:true});setTimeout(reset,1000)}};
-$('#previewMode').onclick=()=>{const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';$('#originalFrame').src='https://drive.google.com/file/d/'+id+'/preview';$('#sheetStatus').textContent='Visor Google Drive. Navega hasta la página '+p+' en los controles del PDF.'};
-$('#nativeMode').onclick=()=>{const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';$('#originalFrame').src='https://drive.google.com/uc?export=download&id='+id+'#page='+p;$('#sheetStatus').textContent='Lector PDF del navegador: si no carga, pulsa «Abrir el libro en Google Drive».'};
 let canvas=$('#annot'),ctx=canvas.getContext('2d');
+$('#originalPageImage').addEventListener('load',()=>{if(current===7)sizeCanvas()});$('#originalPageImage').addEventListener('error',()=>{$('#sheetStatus').textContent='La imagen individual todavía no se ha publicado correctamente. Comprueba el recurso en GitHub.'});
 function sizeCanvas(){let x=$('#mathSheet').getBoundingClientRect();const dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.floor(x.width*dpr));canvas.height=Math.max(1,Math.floor(x.height*dpr));draw()}
 function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let pa of paths){ctx.beginPath();ctx.strokeStyle=pa.color;ctx.lineWidth=pa.width*(window.devicePixelRatio||1);ctx.lineCap='round';ctx.lineJoin='round';pa.points.forEach(([x,y],i)=>{if(i)ctx.lineTo(x*canvas.width,y*canvas.height);else ctx.moveTo(x*canvas.width,y*canvas.height)});ctx.stroke()}}
 function pt(e){let z=canvas.getBoundingClientRect();return [(e.clientX-z.left)/z.width,(e.clientY-z.top)/z.height]}
