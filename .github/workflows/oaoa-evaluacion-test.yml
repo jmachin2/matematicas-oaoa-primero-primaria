@@ -1,4 +1,4 @@
-name: Validar generador curricular OAOA
+name: Validar generador curricular OAOA · prueba final
 on:
   push:
     paths:
