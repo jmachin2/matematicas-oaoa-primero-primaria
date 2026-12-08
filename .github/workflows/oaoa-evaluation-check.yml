@@ -1,0 +1,73 @@
+name: Auditar generador curricular OAOA
+on:
+  push:
+    paths:
+      - ".github/workflows/oaoa-evaluation-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Selenium y PyMuPDF
+        run: python -m pip install --quiet selenium pymupdf
+      - name: Comprobar cuadernillo, rúbrica y exportación A4
+        run: |
+          python -m http.server 8795 --bind 127.0.0.1 >/tmp/oaoa-http.log 2>&1 &
+          sleep 2
+          python - <<'PY'
+          import base64,fitz
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          opts=webdriver.ChromeOptions()
+          opts.add_argument("--headless=new")
+          opts.add_argument("--no-sandbox")
+          opts.add_argument("--disable-dev-shm-usage")
+          opts.add_argument("--window-size=1540,1100")
+          opts.set_capability("goog:loggingPrefs",{"browser":"ALL"})
+          d=webdriver.Chrome(options=opts)
+          def generate_pdf(tab):
+              d.execute_script("document.querySelectorAll('.doc').forEach(x=>x.classList.toggle('printing',x.id===arguments[0]))",tab)
+              result=d.execute_cdp_cmd("Page.printToPDF",{"preferCSSPageSize":True,"printBackground":True})
+              raw=base64.b64decode(result["data"])
+              doc=fitz.open(stream=raw,filetype="pdf")
+              print(tab,"PAGES",len(doc),"BYTES",len(raw),"HEAD",doc[0].get_text()[:100].replace("\n"," "))
+              assert all(abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2 for p in doc),(tab,"not A4")
+              assert len(raw)>10000
+              return doc
+          try:
+              d.get("http://127.0.0.1:8795/generador-evaluacion/")
+              WebDriverWait(d,12).until(lambda w:len(w.find_elements(By.CSS_SELECTOR,"#examPages .sheet"))==4)
+              assert len(d.find_elements(By.CSS_SELECTOR,".task[data-task]"))==13
+              assert len(d.find_elements(By.CSS_SELECTOR,"#rubricBody tbody tr"))>=10
+              assert d.find_element(By.ID,"coverage").text.startswith("Cobertura piloto completa")
+              exam=generate_pdf("exam")
+              assert len(exam)==4,("Pilot should have exactly 4 A4 pages",len(exam))
+              for needle in ["Completa las series","Caza el número","Completa los diagramas","Sacos de Paco"]:
+                  assert any(needle in p.get_text() for p in exam),("Missing sample task",needle)
+              rub=generate_pdf("rubric")
+              assert 1<=len(rub)<=5
+              rubric_text="\n".join(p.get_text() for p in rub)
+              for criterion in ["1.1","2.1","2.2","2.3","3.1","4.1","4.2","5.2","6.1","6.2"]:
+                  assert criterion in rubric_text,("Missing criterion",criterion)
+              for level in ["IN","SU/BI","NT","SB"]: assert level in rubric_text
+              guide=generate_pdf("guide")
+              assert all(x in "\n".join(p.get_text() for p in guide) for x in ["M1","M2","M3","Soluciones"])
+              d.execute_script("document.querySelectorAll('.doc').forEach(x=>x.classList.remove('printing'))")
+              d.execute_script("document.querySelector('#length').value='2';document.querySelector('#generate').click()")
+              assert len(d.find_elements(By.CSS_SELECTOR,"#examPages .sheet"))==2
+              assert "AVISO" in d.find_element(By.ID,"coverage").text
+              shorter=generate_pdf("exam")
+              assert len(shorter)==2,("2-page config produced wrong PDF page count",len(shorter))
+              errors=[x.get("message","") for x in d.get_log("browser") if x.get("level")=="SEVERE" and "favicon.ico" not in x.get("message","")]
+              assert not errors,errors
+              print("AUDITORÍA GENERADOR OAOA SUPERADA")
+          finally:
+              d.quit()
+          PY
