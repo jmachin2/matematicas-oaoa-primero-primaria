@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de evaluación curricular OAOA · Canarias</title>
+<style>
+:root{--ink:#17384e;--muted:#60798a;--blue:#287ca7;--line:#c8dce7;--bg:#edf6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,sans-serif}
+a{color:#1d6e99}.top{background:white;border-bottom:2px solid var(--line);padding:17px max(16px,calc((100vw - 1180px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(23px,3vw,34px);margin:0}.top p{margin:4px 0;color:var(--muted)}
+main{max-width:1180px;margin:18px auto;padding:0 12px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:15px;align-items:start}
+.panel{background:white;border:2px solid var(--line);border-radius:16px;padding:17px;margin-bottom:12px}
+.panel h2{margin:0 0 12px;font-size:21px}.panel h3{margin:7px 0 8px}label{font-weight:750;font-size:14px;display:block;margin:10px 0 5px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:8px 12px}
+legend{font-weight:800}.radio{font-weight:500;display:flex;align-items:center;gap:8px;margin:7px 0}
+input[type=number],select{width:100%;padding:10px;border:2px solid var(--line);border-radius:8px;font:inherit}
+input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:18px;height:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,.btn{border:2px solid #82a9bf;border-radius:10px;padding:10px 14px;font:750 14px Arial;cursor:pointer;background:white;color:var(--ink);text-decoration:none}
+button.primary{color:white;background:var(--blue);border-color:var(--blue)}button.active{background:#d7eef8;border-color:#287ca7}
+button:disabled{opacity:.5;cursor:not-allowed}.note{font-size:14px;background:#fff8dc;border:1px solid #e8cf71;border-radius:10px;padding:11px;margin:10px 0}
+.small{font-size:13px;color:var(--muted)}.good{background:#e8f6ec;border-color:#71ba83}.warn{background:#fff0e8;border-color:#e1a58d}
+.preview{display:flex;flex-direction:column;gap:18px;align-items:center}
+.sheet{width:min(100%,794px);aspect-ratio:210 / 297;min-height:0;background:white;box-shadow:0 2px 14px #2c435325;border:1px solid #b4c9d6;padding:5.5% 7%;position:relative;display:flex;flex-direction:column;gap:10px;font-size:clamp(12px,1.65vw,18px)}
+.sheet-head{border-bottom:2px solid #9cadb6;padding-bottom:7px;display:flex;justify-content:space-between;gap:12px;align-items:end}
+.sheet-head strong{font-size:1.13em}.meta{display:flex;gap:15px;flex-wrap:wrap;padding:6px 0 2px;font-size:.86em}
+.task{border:1.5px solid #b6c8d0;border-radius:9px;padding:9px 12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.task strong{font-size:1em}.task .sub{font-size:.77em;font-weight:650;color:#455f70}
+.line{border-bottom:1px solid #90a9b5;height:1.65em;margin:2px 0}.math{font-size:1.35em;font-weight:750;letter-spacing:1px}.math-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 15px}
+.math-grid div{padding:5px 0}.counting{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-around;font-size:1.25em}
+.dots{display:flex;flex-wrap:wrap;gap:5px;max-width:145px}.dots span{width:14px;height:14px;background:#1a2934;border-radius:50%}
+.tree{display:grid;place-items:center;gap:4px;max-width:220px;margin:0 auto;width:100%}.node{border:2px solid #455e6b;border-radius:5px;min-width:55px;min-height:42px;padding:7px;text-align:center;font-weight:800;font-size:1.15em}
+.branches{display:flex;justify-content:space-around;width:100%}.fork{width:135px;height:27px;border-left:2px solid #4d626f;border-right:2px solid #4d626f;border-top:2px solid #4d626f;border-radius:50% 50% 0 0;margin-top:8px}
+.sack{border:2px solid #455c68;padding:8px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;min-width:130px;justify-content:center;flex-wrap:wrap}
+.coin{border:2px solid #566472;border-radius:50%;padding:4px;min-width:30px;text-align:center;font-weight:800}.banknote{border:2px solid #566472;padding:4px 8px;font-weight:800}
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.problem{font-size:1.05em;line-height:1.7}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.check{width:20px;height:20px;border:2px solid #627e8c;display:inline-block}
+.sheet-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:.78em;color:#486779;padding-top:5px}
+.rubric-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.35}.rubric-table th,.rubric-table td{border:1px solid #9baeb9;padding:5px;text-align:left;vertical-align:top}.rubric-table th{background:#e8f0f3}.rubric-table .criterion{width:80px;font-weight:800}.rubric-table .level{width:15%}
+.staff-document{font:14px/1.5 Arial,sans-serif}.staff-document h2{margin:0 0 9px}.staff-document h3{margin:13px 0 5px}.staff-document p{margin:6px 0}
+.staff-document ul{margin:6px 0;padding-left:22px}.rubric-paper{min-height:0;gap:8px}.rubric-paper .task{flex:unset}
+.modalities{display:flex;gap:7px;flex-wrap:wrap}.status{background:#f3f8fb;border:2px solid #cadfe8;padding:11px;border-radius:10px;margin:12px 0;font-weight:700}
+.hidden{display:none!important}.page-list{display:flex;flex-wrap:wrap;gap:5px}.page-pill{border-radius:25px;padding:5px 9px;border:1px solid #ccdfe8;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sheet{font-size:clamp(9px,2.4vw,16px)}.panel{padding:12px}.task{padding:6px 8px;gap:3px}.sheet{gap:7px}}
+@page{size:A4;margin:0}
+@media print{body{background:white}header,main>.layout>.panel, .controls,.intro,.actions,.note,.status,.top,.staff-side{display:none!important}
+main,main>.layout,.preview{display:block;width:100%;max-width:none;padding:0;margin:0}
+main>.layout>.panel#outputPanel{border:0;padding:0;margin:0}
+.sheet{height:297mm;width:210mm;min-height:297mm;max-height:297mm;padding:13mm 16mm;margin:0;border:0;box-shadow:none;page-break-after:always;break-after:page;font-size:13pt;overflow:hidden}
+.sheet:last-child{page-break-after:auto;break-after:auto}.rubric-table{font-size:8.5pt}
+body[data-print="test"] .sheet:not(.test-paper),body[data-print="rubric"] .sheet:not(.rubric-paper),body[data-print="guide"] .sheet:not(.guide-paper){display:none!important}
+body[data-print="rubric"] .rubric-paper{font-size:10pt}body[data-print="guide"] .guide-paper{font-size:10pt}
+}
+</style></head>
+<body data-print="test">
+<header class="top"><div><h1>Generador de evaluación OAOA</h1><p>Currículo de Canarias · 1.º de Primaria · CEIP Camino Largo</p></div><div><a class="btn" href="../examenes/">← Exámenes</a> <a class="btn" href="../fichas/">Fichas</a></div></header>
+<main><p class="intro">Generador curricular piloto: cuadernillo A4, rúbrica analítica instrumental y guía de evaluación manipulativa y oral. No modifica las fichas del alumnado.</p>
+<div class="layout"><aside class="panel controls">
+<h2>Configura la prueba</h2>
+<div class="cols"><div><label for="start">Desde la ficha</label><input id="start" type="number" min="1" max="41" value="1"></div><div><label for="end">Hasta la ficha</label><input id="end" type="number" min="1" max="41" value="41"></div></div>
+<label for="length">Extensión del cuadernillo</label><select id="length"><option value="1">1 página A4</option><option value="2">2 páginas A4</option><option value="3">3 páginas A4</option><option value="4" selected>4 páginas A4</option></select>
+<label for="mode">Modalidad</label><select id="mode"><option value="global">Global: estrategias del intervalo</option><option value="numeracion">Numeración y orden</option><option value="calculo">Cálculo y descomposición</option><option value="problemas">Problemas y aplicación</option></select>
+<label for="difficulty">Nivel</label><select id="difficulty"><option value="ordinaria" selected>Ordinaria</option><option value="refuerzo">Refuerzo</option><option value="ampliacion">Ampliación</option></select>
+<fieldset><legend>Evidencias complementarias</legend><label class="radio"><input type="checkbox" id="manip" checked> Prueba manipulativa con regletas</label><label class="radio"><input type="checkbox" id="oral" checked> Evaluación oral</label></fieldset>
+<fieldset><legend>Salida que quieres visualizar</legend><div class="modalities"><button class="active" data-view="test" type="button">Cuadernillo</button><button data-view="rubric" type="button">Rúbrica</button><button data-view="guide" type="button">Guía y retos</button></div></fieldset>
+<div class="actions"><button class="primary" type="button" id="generate">↻ Generar prueba</button><button type="button" id="another">Otra versión</button><button type="button" id="print">🖨 Guardar PDF / imprimir</button></div>
+<div class="status" id="status" role="status"></div>
+<div class="note"><strong>Precisión curricular:</strong> las correspondencias con criterios son evidencias candidatas. La rúbrica instrumental no sustituye los descriptores oficiales ni determina una calificación trimestral automática. Una prueba corta no puede evidenciar todas las estrategias.</div>
+</aside>
+<section class="panel" id="outputPanel"><div class="controls"><h2 id="outputTitle">Cuadernillo del alumnado</h2><p class="small" id="overview"></p></div><div class="preview" id="preview"></div></section></div></main>
+<script src="./generator.js"></script></body></html>
