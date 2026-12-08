@@ -1,0 +1,75 @@
+name: Auditoría real en Chrome · OAOA 40–51
+on:
+  push:
+    paths:
+      - ".github/workflows/oaoa-browser-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Selenium
+        run: python -m pip install --quiet selenium
+      - name: Ejecutar comprobación de doce páginas en navegador Chrome
+        run: |
+          python -m http.server 8795 --bind 127.0.0.1 >/tmp/oaoa-http.log 2>&1 &
+          sleep 2
+          python - <<'PY'
+          import time,os
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          from selenium.webdriver.support import expected_conditions as EC
+          options=webdriver.ChromeOptions()
+          options.add_argument("--headless=new")
+          options.add_argument("--no-sandbox")
+          options.add_argument("--disable-dev-shm-usage")
+          options.add_argument("--window-size=1440,1000")
+          options.set_capability("goog:loggingPrefs",{"browser":"ALL"})
+          driver=webdriver.Chrome(options=options)
+          errors=[]
+          try:
+            for n in range(40,52):
+              page=f"http://127.0.0.1:8795/pagina-{n}/"
+              driver.get(page)
+              WebDriverWait(driver,15).until(lambda w:w.find_elements(By.CSS_SELECTOR,".tab[data-step]"))
+              tabs=driver.find_elements(By.CSS_SELECTOR,".tab[data-step]")
+              assert len(tabs)==8,(n,"tabs",len(tabs))
+              assert driver.find_elements(By.CSS_SELECTOR,"#oaoaTray"),(n,"rods missing")
+              assert len(driver.find_elements(By.CSS_SELECTOR,"[data-rich-type]"))==5,(n,"print types")
+              assert driver.execute_script("return document.querySelector('#richPdfPreview canvas')?.width||0")>1100,(n,"pdf preview")
+              for tab in tabs:
+                driver.execute_script("arguments[0].click()",tab)
+                index=int(tab.get_attribute("data-step"))
+                assert driver.execute_script("return document.querySelector('.step.active')?.dataset.step")==str(index),(n,"tab",index)
+              driver.execute_script("document.querySelector('.tab[data-step=\"6\"]').click()")
+              assert driver.find_elements(By.ID,"bookOperation"),(n,"problem input")
+              assert len(driver.find_elements(By.CSS_SELECTOR,"[data-problem-answer]"))==3,(n,"problem choices")
+              driver.find_element(By.ID,"bookCheck").click()
+              assert "Revisa" in driver.find_element(By.ID,"bookFeedback").text,(n,"problem feedback")
+              driver.find_element(By.ID,"bookReset").click()
+              driver.execute_script("document.querySelector('.tab[data-step=\"7\"]').click()")
+              image=driver.find_element(By.ID,"originalPageImage")
+              WebDriverWait(driver,15).until(lambda w:w.execute_script("return document.querySelector('#originalPageImage').complete"))
+              assert driver.execute_script("return document.querySelector('#originalPageImage').naturalWidth")>300,(n,"single-page image missing")
+              assert f"pagina-{n}.webp" in image.get_attribute("src"),(n,"wrong page image")
+              assert f"pagina-{n}.pdf" in driver.find_element(By.CSS_SELECTOR,'a[download^="OAOA_pagina_"]').get_attribute("href"),(n,"wrong PDF")
+              driver.execute_script("document.querySelector('.tab[data-step=\"8\"]').click()")
+              for key in ["ampliacion","refuerzo","tarea","tea","pictogramas"]:
+                driver.execute_script("document.querySelector('[data-rich-type=\"%s\"]').click()" % key)
+                assert driver.find_element(By.ID,"richPdfTitle").text,(n,"PDF title",key)
+              for entry in driver.get_log("browser"):
+                if entry.get("level")=="SEVERE" and not any(ex in entry.get("message","") for ex in ["favicon.ico","fonts.googleapis.com","googleapis.com"]):
+                  errors.append((n,entry.get("message","")[:350]))
+              print(f"Página {n}: 8 pasos, problema, imagen individual, PDF e imprimibles: OK")
+            assert not errors,errors
+            print("AUDITORÍA CHROME SUPERADA: 12/12 páginas.")
+          finally:
+            driver.quit()
+          PY
