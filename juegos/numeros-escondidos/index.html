@@ -138,10 +138,85 @@ main{width:min(1550px,100%);grid-template-columns:minmax(0,1.52fr) minmax(330px,
 @media(max-width:650px){header{padding:10px 12px}.brand-icon{width:44px;height:44px}.brand h1{font-size:21px}.links{width:100%;justify-content:space-between}.links .btn{font-size:13px;padding:7px}.board{padding:10px;border-radius:19px}.board-top{padding:6px 5px 13px}.target-number{min-width:59px;height:59px;font-size:36px}.board-title{font-size:25px}.game-lights{gap:11px}.game-light{width:12px;height:12px}.math-row{min-height:78px;padding:6px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.digit-box{width:80px;height:63px;font-size:43px}.cover{font-size:44px}.plus{font-size:31px}.sidebar{grid-template-columns:1fr}.board-bottom{gap:7px}.progress-track{order:3;max-width:100%;width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}.cover.is-active{animation:none}}
 @media print{html,body{background:white!important}.board{background:white;border:0;box-shadow:none}.board:before,.game-lights,#gameEffects,#missionToast,.light-flash,.progress-track{display:none!important}.math-row,.math-row.solved{background:white;box-shadow:none;border:2px solid black}.cover{background:white!important;color:black!important;box-shadow:none;border:3px solid black}.digit-box{box-shadow:none;border:3px solid black}.target-number{box-shadow:none}}
+</style><style id="bee-hive-game-theme">
+/* EDICIÓN COLMENA PIXEL / bosque fantástico: diseño original inspirado en convenciones de juegos de abejas. */
+:root{--ink:#463018;--blue:#8e5c27;--line:#d5a866;--bg:#253924;--game-cyan:#c9e795;--game-gold:#ffc453;--game-purple:#7e5999}
+html,body{background:#263e2b;color:#47301c}
+body{background-image:radial-gradient(circle at 20% 5%,#8aae5860 0,transparent 30%),radial-gradient(circle at 85% 96%,#16351eae 0,transparent 42%),repeating-linear-gradient(120deg,transparent 0,transparent 34px,#15321d12 35px,#15321d12 38px)}
+header{background:#3c2920;border-bottom:5px solid #aa7035;box-shadow:0 6px 0 #1e2718,0 11px 26px #0e201888}
+.brand-icon{border:3px solid #ffda7c;background:#6c4a26;box-shadow:0 0 13px #ffa9377a}
+.brand h1{color:#fff3c8;text-shadow:3px 3px #20160f;font-family:Arial,sans-serif;font-weight:1000;letter-spacing:-.03em}
+.brand small{color:#ebd5a6}
+header .btn{background:linear-gradient(#785237,#4b3426);border:2px solid #d59b57;color:#fff4d5;box-shadow:0 4px 0 #281c17}
+header .btn:hover{background:#91663e;color:white}
+main{width:min(1550px,100%);gap:17px}
+.board{background:linear-gradient(180deg,#f9efd6 0%,#fff9e6 50%,#faefd4 100%);border:6px solid #9a652e;border-radius:20px;box-shadow:0 0 0 4px #d9ae5a,0 0 0 9px #2c512a,0 14px 31px #1020118c;isolation:isolate}
+.board:before{inset:10px;border:2px dashed #d1a96b;border-radius:11px}
+.board-top{padding:9px 10px 12px}
+.board-title{color:#59361d;text-shadow:1px 2px #e9c68c;letter-spacing:-.035em}
+.board-sub{color:#795f43}
+.target{border:4px solid #ad752f;border-radius:14px;background:linear-gradient(#ffe49b,#ffba4a);box-shadow:0 5px 0 #75471c,inset 0 3px #fff4bb}
+.target b{color:#684115}
+.target-number{background:#fff8df;border:4px solid #75491e;border-radius:10px;box-shadow:inset 0 3px #ffefb9;color:#6b391c;text-shadow:2px 2px #ffd78b}
+.equations{gap:9px}
+.math-row{background:linear-gradient(180deg,#fff9e8,#fff3d3);border:3px solid #d4aa6f;border-radius:12px;box-shadow:0 5px 0 #b18b5d}
+.math-row:hover{border-color:#b67d35}
+.math-row.active{border:4px solid #c693d7;background:#f8e9ff;box-shadow:0 0 0 4px #b88ad06b,0 0 21px #ce9df5}
+.math-row.solved{background:#e5f9c9;border:3px solid #75b55b;box-shadow:0 4px 0 #8eae65}
+.digit-box{background:#fffdf3;border:4px solid #875a31;border-radius:10px;box-shadow:0 4px 0 #d9ba84;color:#4b3324}
+.plus{color:#9e774f}
+.cover{background:linear-gradient(160deg,#c59bde,#7b519e);border:4px solid #50305b;border-radius:12px;color:#fff7d7;box-shadow:0 5px 0 #3f2949,0 5px 19px #76508a70;text-shadow:2px 3px #523361}
+.cover:hover{background:linear-gradient(160deg,#e1b8f1,#9163b0);box-shadow:0 8px 0 #422750,0 10px 26px #7756d377}
+.cover.is-active{background:linear-gradient(160deg,#ffdf81,#f1b94c);border-color:#90581f;color:#56391b;text-shadow:none}
+.game-lights{gap:9px;padding:8px 0 12px}
+.game-light{width:26px;height:24px;border:3px solid #a87b38;clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%);border-radius:1px;background:#d3bc8c;box-shadow:none}
+.game-light.lit{background:#f7d15e;border-color:#a66a1f;filter:drop-shadow(0 0 6px #f7bc3a);box-shadow:none}
+.game-light.current{background:#eec0ff;border-color:#805a9c;filter:drop-shadow(0 0 5px #ca97f6)}
+.row-status{color:#2e9043;text-shadow:0 0 8px #fff8cc;font-weight:1000}
+.counter{background:#fff3c8;border:3px solid #b78a4c;color:#694520;box-shadow:0 3px #d9b477}
+.banner{color:#80674b}
+.progress-track{border:2px solid #b58b51;background:#e2c89b;box-shadow:inset 0 2px #9d7c58}
+.progress-fill{background:linear-gradient(90deg,#ffcc53,#eeb244);box-shadow:0 0 12px #f8d45f}
+.sidebar .panel{background:linear-gradient(180deg,#fff0cf,#f9dfab);border:5px solid #99652d;border-radius:16px;box-shadow:0 5px 0 #69441f,0 10px 22px #17211370;padding:16px}
+.sidebar .panel h2{color:#59371e;text-shadow:0 1px #ffefc2}
+.sidebar .panel p{color:#654a32}
+.panel .btn{background:linear-gradient(#fff9e8,#eed3a0);border:3px solid #ac7e44;border-radius:10px;box-shadow:0 3px 0 #91612d;color:#4c351e;font-weight:950}
+.panel .btn:hover{background:#fff8c4;transform:translateY(-1px)}
+.panel .btn.primary{background:linear-gradient(#ffdd74,#efac36);border-color:#a56f21;color:#523313;box-shadow:0 4px 0 #8e581c}
+.panel .btn.green{background:linear-gradient(#d5f3a5,#9bd368);border-color:#7c9a39;box-shadow:0 4px 0 #56792b}
+.panel .btn.soft{background:linear-gradient(#e7cff9,#c8a9e3);border-color:#895dab;box-shadow:0 4px 0 #714891}
+.target-select button{background:linear-gradient(#fff7df,#f0d7a8);border:3px solid #ac7b41;color:#68441f;border-radius:10px;box-shadow:0 4px #ab865d;font-weight:1000}
+.target-select button.selected{background:linear-gradient(#ffdd78,#f6ae33);border-color:#995b1b;color:#4d301b;box-shadow:0 4px #8c4c14,0 0 12px #f8c243}
+.settings select{border:2px solid #9b723d;background:#fff9e9}
+.status{background:#fffae9;border:3px solid #d2a566;color:#513c25;box-shadow:inset 0 2px #ffe8ad}
+.status.success{background:#e2f5c2;border-color:#89b454;color:#456c2e}
+.status.error{background:#fff0d9;border-color:#d58b64;color:#9b4e29}
+.answers button{border:3px solid #a46c32;background:linear-gradient(#ffedb9,#fbd88c);color:#674120;box-shadow:0 5px #9c6a37;border-radius:10px}
+.answers button:hover{border-color:#8551a0;background:#f4ddff}
+.answers button.correct{background:#d7f0ab;border-color:#77a944}
+.answers button.wrong{background:#ffd8c0;border-color:#c97157}
+.secret{background:#fff3cc;border:2px dashed #bc8e52;color:#64461f}
+.rod-pair{background:#fff5da;border:2px solid #d2a96c}
+.foot-note{color:#735944}
+.bee-banner{display:flex;align-items:center;gap:12px;margin:6px 10px 10px;padding:8px 15px;border:3px solid #b78946;border-radius:12px;background:linear-gradient(100deg,#ffdf86,#fff1bc);box-shadow:0 4px 0 #c99f57;max-width:100%}
+.hive-mascot{width:95px;height:88px;flex-shrink:0;filter:drop-shadow(0 4px #a87d45);transform-origin:50% 70%;animation:bee-idle 3s ease-in-out infinite}
+.bee-dialogue{flex:1;color:#60411f;font-weight:850;font-size:clamp(15px,1.3vw,19px);line-height:1.35}
+.bee-dialogue strong{display:block;color:#62421b;font-size:.83em;letter-spacing:.07em;margin-bottom:3px}
+.honey-badge{align-self:center;flex:none;border:3px solid #a77726;border-radius:12px;background:#fff5d0;color:#7a511b;font-size:16px;font-weight:1000;padding:9px 14px;min-width:76px;text-align:center}
+@keyframes bee-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.board.won .bee-banner{animation:win-glow 1.15s ease-in-out 2}
+@keyframes win-glow{50%{box-shadow:0 0 24px #ffd85b,0 5px 0 #c99f57}}
+#missionToast{background:linear-gradient(145deg,#8f5b2b,#4f321e);border:5px solid #e8ba59;border-radius:14px;color:#fff3c3;text-shadow:2px 3px #312013;box-shadow:0 0 0 5px #764727,0 0 28px #f2c469}
+.light-flash.ok{background:radial-gradient(circle,#fffdb05e,transparent 62%)}
+@media(min-width:1200px){.board{padding:16px 21px}.math-row{min-height:91px}.digit-box{height:74px}}
+@media(max-width:980px){.bee-banner{padding:5px 9px}.hive-mascot{width:74px;height:68px}.honey-badge{padding:6px}}
+@media(max-width:650px){.bee-banner{margin:4px 2px 10px;gap:5px;padding:5px}.hive-mascot{width:57px;height:53px}.bee-dialogue{font-size:13px}.honey-badge{font-size:12px;padding:5px;min-width:54px}.game-light{width:19px;height:18px}}
+@media(prefers-reduced-motion:reduce){.hive-mascot{animation:none}}
+@media print{html,body{background:white!important}.board{background:white;border:0;box-shadow:none}.board:before,.bee-banner,.game-lights{display:none!important}.math-row,.math-row.solved{background:white;border:2px solid #000;box-shadow:none}.cover{background:white!important;color:black!important;text-shadow:none;box-shadow:none;border:3px solid #000}.digit-box{box-shadow:none;border:3px solid #000}.target-number{background:white;color:black;text-shadow:none}.sidebar,#gameEffects,#missionToast{display:none!important}}
 </style></head>
 <body><div class="app">
 <header><div class="brand"><div class="brand-icon" aria-hidden="true">🔎</div><div><h1>Los números escondidos</h1><small>Matemáticas OAOA · 1.º de Primaria · CEIP Camino Largo</small></div></div><div class="links"><a class="btn" href="../">← Juegos</a><button type="button" class="btn" id="soundBtn" aria-pressed="false">🔇 Sonido</button><button type="button" class="btn" id="fullBtn">⛶ Pantalla completa</button></div></header>
-<main><section class="board" aria-label="Tablero del juego"><div class="board-top"><div><h2 class="board-title">🔎 Los números escondidos</h2><p class="board-sub">¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?</p></div><div class="target"><b>NÚMERO<br>OBJETIVO</b><div id="targetNumber" class="target-number">8</div></div></div><div id="gameLights" class="game-lights" aria-label="Luces de progreso"></div><div id="equations" class="equations" aria-label="Cinco parejas que forman el número objetivo"></div><div class="board-bottom"><div id="progress" class="counter">Descubiertos: 0 / 2</div><div class="progress-track" role="progressbar" aria-label="Progreso de la misión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><div id="roundHint" class="banner">Observa las dos partes. Busca la que falta.</div></div></section>
+<main><section class="board" aria-label="Tablero del juego"><div class="board-top"><div><h2 class="board-title">🔎 Los números escondidos</h2><p class="board-sub">¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?</p></div><div class="target"><b>NÚMERO<br>OBJETIVO</b><div id="targetNumber" class="target-number">8</div></div></div><div class="bee-banner" id="beeBanner"><svg class="hive-mascot" viewBox="0 0 124 120" aria-hidden="true" focusable="false"><defs><linearGradient id="beeBody" x2="0.9" y2="1"><stop stop-color="#ffe88d"/><stop offset="1" stop-color="#f8aa32"/></linearGradient></defs><ellipse cx="38" cy="47" rx="22" ry="17" fill="#d2f5ff" stroke="#356b91" stroke-width="4" transform="rotate(-23 38 47)"/><ellipse cx="83" cy="47" rx="22" ry="17" fill="#d2f5ff" stroke="#356b91" stroke-width="4" transform="rotate(23 83 47)"/><ellipse cx="61" cy="74" rx="42" ry="34" fill="url(#beeBody)" stroke="#523622" stroke-width="5"/><path d="M37 52q24 12 48 0M22 76q39 13 78 0" fill="none" stroke="#513923" stroke-width="10"/><ellipse cx="48" cy="61" rx="5" ry="7" fill="#292b37"/><ellipse cx="75" cy="61" rx="5" ry="7" fill="#292b37"/><path d="M54 77q8 8 16 0" fill="none" stroke="#513923" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="72" r="6" fill="#f98a6e" opacity=".8"/><circle cx="86" cy="72" r="6" fill="#f98a6e" opacity=".8"/><path d="M42 43L35 25M80 43l9-18" fill="none" stroke="#523622" stroke-width="4" stroke-linecap="round"/><circle cx="35" cy="25" r="5" fill="#f8bc38" stroke="#523622" stroke-width="2"/><circle cx="89" cy="25" r="5" fill="#f8bc38" stroke="#523622" stroke-width="2"/><path d="M95 96l18 13" stroke="#725134" stroke-width="7" stroke-linecap="round"/><circle cx="111" cy="109" r="12" fill="none" stroke="#79d9ee" stroke-width="6"/><path d="M104 108l7-7" stroke="#fff" stroke-width="2" opacity=".7"/></svg><div class="bee-dialogue"><strong>🔍 DETECTIVE DE LA COLMENA</strong><span id="beeSpeech">Las parejas tienen un secreto. ¿Puedes encontrarlo?</span></div><div class="honey-badge" id="honeyPoints" aria-label="Puntos de miel">🍯 0</div></div><div id="gameLights" class="game-lights" aria-label="Luces de progreso"></div><div id="equations" class="equations" aria-label="Cinco parejas que forman el número objetivo"></div><div class="board-bottom"><div id="progress" class="counter">Descubiertos: 0 / 2</div><div class="progress-track" role="progressbar" aria-label="Progreso de la misión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><div id="roundHint" class="banner">Observa las dos partes. Busca la que falta.</div></div></section>
 <aside class="sidebar"><section class="panel"><h2>🎯 Elige el número objetivo</h2><div class="target-select" id="targetButtons"><button data-target="7" type="button">7</button><button data-target="8" type="button" class="selected">8</button><button data-target="9" type="button">9</button><button data-target="10" type="button">10</button></div><div class="actions" style="margin-top:11px"><button type="button" class="btn primary" id="newRound">🎲 Nueva ronda</button><button type="button" class="btn" id="resetRound">↻ Reiniciar</button></div><div class="settings" style="margin-top:11px"><label for="coverCount">Tapas:</label><select id="coverCount"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><label class="toggle"><input id="randomTarget" type="checkbox"> Objetivo aleatorio</label></div></section>
 <section class="panel"><h2>🕵️ Descubre y comprueba</h2><div id="feedback" class="status" role="status" aria-live="polite">Pulsa una tapa con «?» para comenzar.</div><div id="answers" class="answers" aria-label="Opciones de respuesta"></div><div class="actions"><button type="button" class="btn soft" id="hintBtn">💡 Pista</button><button type="button" class="btn" id="rodBtn">🧱 Regletas</button><button type="button" class="btn green" id="revealBtn">👁 Destapar</button></div><div id="clue" class="secret hidden"></div><div id="rodHelp" class="hidden"></div><p class="foot-note">Primero di tu respuesta en voz alta. Después toca el número para comprobarla. El docente también puede destapar directamente.</p></section>
 <section class="panel"><h2>👩‍🏫 Modo docente</h2><p class="instructions">Pregunta guía: «¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?»</p><div class="actions"><button type="button" class="btn" id="teacherBtn" aria-expanded="false">⚙ Ajustes docentes</button><button type="button" class="btn" id="printBoard">🖨 Tablero A4</button><button type="button" class="btn" id="printCovers">✂ Tapas A4</button></div><div class="teacher-advanced" id="teacherAdvanced" hidden><label class="toggle"><input type="checkbox" id="teacherReveal"> Permitir destapar sin responder</label><label class="toggle"><input type="checkbox" id="showAnswers"> Mostrar todos los números (preparación)</label><label class="toggle"><input type="checkbox" id="allowZero"> Incluir el 0 en las parejas cuando corresponda</label><p class="foot-note">Las cinco filas se generan con sumas correctas. Se evita ocultar simultáneamente ambas partes de una pareja.</p></div><div class="instructions"><ol><li>Elige 7, 8, 9 o 10 y una o varias tapas.</li><li>Un niño explica cómo encuentra la parte escondida.</li><li>Selecciona la respuesta o usa «Destapar».</li><li>Resuelve todas las tapas y cambia de ronda.</li></ol></div><div class="foot-note">Acierto y explicación son evidencias distintas: el docente escucha y observa la estrategia usada.</div></section></aside>
@@ -199,7 +274,14 @@ function missionToast(){
  const el=$('#missionToast');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
  setTimeout(()=>el.classList.remove('show'),2450)
 }
-function result(msg,kind=''){let e=$('#feedback');e.textContent=msg;e.className='status'+(kind?' '+kind:'');$('#srUpdates').textContent=msg}
+function result(msg,kind=''){
+ let e=$('#feedback');e.textContent=msg;e.className='status'+(kind?' '+kind:'');$('#srUpdates').textContent=msg;
+ const speech=$('#beeSpeech');
+ if(kind==='success')speech.textContent='¡Miel conseguida! ¡Has descubierto otra pareja!';
+ else if(kind==='error')speech.textContent='Casi lo tienes. Mira la parte conocida y prueba otra vez.';
+ else if(msg.includes('Fila '))speech.textContent='¡Investiga esta casilla! Explica cómo encontrar la parte que falta.';
+ else if(msg.includes('Busca las tapas'))speech.textContent='La colmena necesita un detective. ¡Descubre las parejas!';
+}
 function availablePairs(n,allowZero){let list=[];for(let a=n;a>=0;a--){let b=n-a;if(!allowZero&&(!a||!b))continue;if(a>=b)list.push([a,b])}return list}
 function makePairs(n){
 let canonical=availablePairs(n,$('#allowZero').checked);
@@ -219,6 +301,7 @@ $$('[data-cover]').forEach(b=>b.onclick=()=>{let [r,side]=b.dataset.cover.split(
 $('#progress').textContent='Descubiertos: '+state.solved.size+' / '+state.hidden.length;
  const pct=state.hidden.length?Math.round(100*state.solved.size/state.hidden.length):0;
  $('#progressFill').style.width=pct+'%';
+ $('#honeyPoints').textContent='🍯 '+(state.solved.size*10);
  $('#progressTrack').setAttribute('aria-valuenow',String(pct));
  $('#gameLights').innerHTML=Array.from({length:state.hidden.length},(_,i)=>'<span class="game-light'+(i<state.solved.size?' lit':i===state.solved.size?' current':'')+'" aria-hidden="true"></span>').join('');
 
@@ -233,7 +316,7 @@ function finishRow(correct){
  $('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');
  const won=state.solved.size===state.hidden.length;
  result('✓ ¡Descubierto! Falta '+value+' porque '+value+' y '+known+' forman '+state.target+'.'+(won?' ¡Misión completada!':''),'success');
- if(won){soundFx('win');lightWave('ok');sparkle({large:true});missionToast()}
+ if(won){soundFx('win');lightWave('ok');sparkle({large:true});missionToast();$('.board').classList.add('won');$('#beeSpeech').textContent='¡Colmena completada! ¡Todas las parejas descubiertas!'}
  else{soundFx('correct');lightWave('ok');sparkle()}
  setTimeout(()=>{if(state.lastSolved===row){state.lastSolved=null;const e=document.querySelector('.math-row[data-row="'+row+'"]');if(e)e.classList.remove('just-solved')}},820)
 }
@@ -241,7 +324,7 @@ function answer(n,b){if(!state.active)return;const ans=state.pairs[state.active.
 function clue(){if(state.active)soundFx('hint');if(!state.active){result('Primero pulsa una tapa con interrogante.');return}const {row,side}=state.active,part=state.pairs[row][1-side],missing=state.pairs[row][side];state.clue++;let text=missing===part?'Es un doble: las dos partes son iguales.':state.clue===1?'Empieza en '+part+' y cuenta hasta '+state.target+'. ¿Cuántos pasos das?':'Piensa en el total '+state.target+' y en la parte conocida '+part+'. Usa las regletas para buscar la diferencia.';$('#clue').textContent='💡 '+text;$('#clue').classList.remove('hidden')}
 function rod(n,label){if(n<1||n>10)return '<span class="rod hollow" style="--len:1">0</span>';return '<span class="rod" style="--len:'+n+';--rod-color:'+colors[n]+'" title="Regleta '+n+'">'+label+'</span>'}
 function showRods(){if(!state.active){result('Primero pulsa una tapa.');return}const {row,side}=state.active,known=state.pairs[row][1-side],miss=state.pairs[row][side],help=$('#rodHelp');help.classList.toggle('hidden');if(help.classList.contains('hidden'))return;help.innerHTML='<div class="rod-pair"><div class="rod-row"><b>Todo</b>'+rod(state.target,state.target)+'</div><div class="rod-row"><b>Partes</b>'+rod(known,known)+'<span class="rod hollow" style="--len:'+Math.max(1,miss)+'">?</span></div></div><p class="foot-note">La regleta que falta debe completar la misma longitud del total.</p>'}
-function newRound({reset=false}={}){if(!reset){state.round++;soundFx('start')}if($('#randomTarget').checked)state.target=7+Math.floor(Math.random()*4);state.pairs=makePairs(state.target);state.hidden=coverings();state.solved=new Set;state.active=null;state.lastSolved=null;state.clue=0;$('#showAnswers').checked=false;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();$('#answers').innerHTML='';result('Busca las tapas con interrogante. Explica qué parte falta para formar '+state.target+'.');$$('[data-target]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===state.target))}
+function newRound({reset=false}={}){$('.board').classList.remove('won');if(!reset){state.round++;soundFx('start')}if($('#randomTarget').checked)state.target=7+Math.floor(Math.random()*4);state.pairs=makePairs(state.target);state.hidden=coverings();state.solved=new Set;state.active=null;state.lastSolved=null;state.clue=0;$('#showAnswers').checked=false;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();$('#answers').innerHTML='';result('Busca las tapas con interrogante. Explica qué parte falta para formar '+state.target+'.');$$('[data-target]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===state.target))}
 $$('[data-target]').forEach(b=>b.onclick=()=>{state.target=Number(b.dataset.target);state.round=0;newRound({reset:true})});
 $('#newRound').onclick=()=>newRound();
 $('#resetRound').onclick=()=>newRound({reset:true});
