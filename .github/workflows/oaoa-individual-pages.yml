@@ -26,7 +26,7 @@ jobs:
           file_id=os.environ["DRIVE_FILE_ID"]
           url=f"https://drive.google.com/uc?id={file_id}"
           path="original-oaoa.pdf"
-          received=gdown.download(url,path,quiet=False,fuzzy=True)
+          received=gdown.download(url,path,quiet=False)
           if not received: raise RuntimeError("No se pudo descargar el PDF original desde Drive.")
           doc=fitz.open(path)
           if len(doc)<51: raise RuntimeError(f"El libro tiene solo {len(doc)} páginas.")
