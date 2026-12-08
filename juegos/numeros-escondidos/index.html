@@ -73,8 +73,16 @@ let audio=null;
 function tone(correct){if(!state.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.type='sine';osc.frequency.value=correct?880:240;gain.gain.setValueAtTime(.035,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.22);osc.start();osc.stop(audio.currentTime+.23)}catch(_e){}}
 function result(msg,kind=''){let e=$('#feedback');e.textContent=msg;e.className='status'+(kind?' '+kind:'');$('#srUpdates').textContent=msg}
 function availablePairs(n,allowZero){let list=[];for(let a=n;a>=0;a--){let b=n-a;if(!allowZero&&(!a||!b))continue;if(a>=b)list.push([a,b])}return list}
-function makePairs(n){let list=availablePairs(n,$('#allowZero').checked);let both=list.flatMap(([a,b])=>a!==b?[[a,b],[b,a]]:[[a,b]]);if(!both.length)return [[n-1,1]];let shift=(state.round*2)%both.length;let out=[];for(let k=0;k<both.length&&out.length<5;k++){let row=both[(k+shift)%both.length];if(!out.some(x=>x[0]===row[0]&&x[1]===row[1]))out.push(row)}while(out.length<5)out.push(both[(out.length+shift)%both.length]);return out}
-function coverings(){let n=Math.min(5,Number($('#coverCount').value));let spots=[];for(let i=0;i<5;i++)spots.push((i*3+state.round)%5);let unique=[...new Set(spots)];for(let i=0;i<5;i++)if(!unique.includes(i))unique.push(i);let chosen=unique.slice(0,n).map(i=>({row:i,side:(i+state.round)%2}));if(state.target===8&&state.round===0&&n>=2){chosen[0]={row:0,side:0};chosen[1]={row:4,side:1}}return chosen}
+function makePairs(n){
+let canonical=availablePairs(n,$('#allowZero').checked);
+let reversed=canonical.filter(([a,b])=>a!==b).map(([a,b])=>[b,a]);
+let list=[...canonical,...reversed];
+if(list.length<5)list=[...list,...canonical];
+let shift=state.round===0?0:state.round%list.length;
+if(shift)list=[...list.slice(shift),...list.slice(0,shift)];
+return list.slice(0,5)
+}
+function coverings(){let n=Math.min(5,Number($('#coverCount').value));let spots=[];for(let i=0;i<5;i++)spots.push((i*3+state.round)%5);let unique=[...new Set(spots)];for(let i=0;i<5;i++)if(!unique.includes(i))unique.push(i);let chosen=unique.slice(0,n).map(i=>({row:i,side:(i+state.round)%2}));if(state.target===8&&state.round===0&&n>=2){chosen[0]={row:0,side:0};chosen[1]={row:3,side:1}}return chosen}
 function hiddenAt(row,side){return state.hidden.find(h=>h.row===row&&h.side===side)}
 function isSolved(row,side){return state.solved.has(row+'-'+side)}
 function coverId(h){return h.row+'-'+h.side}
