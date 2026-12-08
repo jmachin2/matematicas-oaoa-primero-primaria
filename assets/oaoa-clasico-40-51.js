@@ -126,11 +126,53 @@ $$('.tab').forEach(e=>e.onclick=()=>go(+e.dataset.step));$('#soundBtn').onclick=
 $('#teacherBtn').onclick=()=>$('#teacherModal').classList.add('open');$('#closeTeacher').onclick=()=>$('#teacherModal').classList.remove('open');
 function repaintRods(){$('#rodArea').innerHTML=selectedRods.length?selectedRods.map(r).join(''):'<span class="sub">Selecciona regletas para formar un total.</span>'}
 $$('[data-rod]').forEach(b=>b.onclick=()=>{selectedRods.push(+b.dataset.rod);if(selectedRods.length>8)selectedRods.shift();repaintRods()});$('#undoRod').onclick=()=>{selectedRods.pop();repaintRods()};$('#clearRod').onclick=()=>{selectedRods=[];repaintRods();$('#rodFeedback').textContent=''};$('#sumRod').onclick=()=>{const t=selectedRods.reduce((a,b)=>a+b,0);$('#rodFeedback').textContent=t?'El total de tus regletas es '+t+'. ¿Puedes representarlo de otra manera?':'Coloca primero alguna regleta.';tone(t>0)};repaintRods();
-function check(scope){let cnt=0,ok=0;scope.querySelectorAll('input[data-answer]').forEach(e=>{if(!e.value.trim())return;cnt++;let good=Number(e.value)===Number(e.dataset.answer);ok+=good?1:0;e.closest('.math-task').classList.toggle('correct',good);e.closest('.math-task').classList.toggle('incorrect',!good)});return [ok,cnt]}
-$('#checkComplete').onclick=()=>{const [ok,n]=check($('[data-step="2"].step'));message(n?'Has acertado '+ok+' de '+n+' respuestas. Explica una de ellas.':'Resuelve una operación antes de comprobar.',n>0&&n===ok)};
-$('#resetComplete').onclick=()=>{$$('[data-step="2"].step input').forEach(e=>e.value='');$$('[data-step="2"].step .math-task').forEach(e=>e.classList.remove('correct','incorrect'));if($('#mathMessage'))$('#mathMessage').textContent=''};
-$$('[data-check-step]').forEach(b=>b.onclick=()=>{const n=b.dataset.checkStep,el=$('.step[data-step="'+n+'"]'),[good,total]=check(el),f=$('[data-feedback-step="'+n+'"]');f.textContent=total?'Respuestas correctas: '+good+' de '+total+'.':'Completa una respuesta antes de comprobar.';f.className='math-msg '+(total&&good===total?'feedback ok':'feedback err');tone(total>0&&good===total)});$$('[data-reset-step]').forEach(b=>b.onclick=()=>{let n=b.dataset.resetStep,el=$('.step[data-step="'+n+'"]');el.querySelectorAll('input[data-answer]').forEach(i=>i.value='');el.querySelectorAll('.math-task').forEach(x=>x.classList.remove('correct','incorrect'));$('[data-feedback-step="'+n+'"]').textContent=''});
-$$('.cls').forEach(b=>b.onclick=()=>{const card=b.closest('[data-class]'),good=card.dataset.class===b.dataset.choice;card.querySelector('.math-msg').textContent=good?'✓ ¡Correcto!':'Revisa el resultado de la suma.';card.querySelector('.math-msg').className='math-msg '+(good?'feedback ok':'feedback err');tone(good)});
+function check(scope){
+let cnt=0,ok=0;
+scope.querySelectorAll('input[data-answer]').forEach(e=>{
+ if(!e.value.trim())return;
+ cnt++;const good=Number(e.value)===Number(e.dataset.answer);ok+=good?1:0;
+ e.closest('.math-task').classList.toggle('correct',good);
+ e.closest('.math-task').classList.toggle('incorrect',!good);
+});
+scope.querySelectorAll('[data-class]').forEach(card=>{
+ if(!card.dataset.selected)return;
+ cnt++;let good=card.dataset.selected===card.dataset.class;ok+=good?1:0;
+ card.classList.toggle('correct',good);card.classList.toggle('incorrect',!good);
+});
+return [ok,cnt]
+}
+function resetAnswers(scope){
+scope.querySelectorAll('input[data-answer]').forEach(e=>e.value='');
+scope.querySelectorAll('.math-task').forEach(e=>e.classList.remove('correct','incorrect'));
+scope.querySelectorAll('[data-class]').forEach(e=>{
+ e.dataset.selected='';
+ const feedback=e.querySelector('.math-msg');if(feedback)feedback.textContent='';
+ e.querySelectorAll('.cls').forEach(b=>b.classList.remove('picked'));
+})
+}
+$('#checkComplete').onclick=()=>{
+ const [ok,n]=check($('.step[data-step="2"]'));
+ message(n?'Has acertado '+ok+' de '+n+' respuestas. Explica una de ellas.':'Resuelve una actividad antes de comprobar.',n>0&&n===ok)
+};
+$('#resetComplete').onclick=()=>{resetAnswers($('.step[data-step="2"]'));$('#mathMessage').textContent=''};
+$$('[data-check-step]').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.checkStep,el=$('.step[data-step="'+n+'"]'),[good,total]=check(el),f=$('[data-feedback-step="'+n+'"]');
+ f.textContent=total?'Respuestas correctas: '+good+' de '+total+'.':'Completa una actividad antes de comprobar.';
+ f.className='math-msg '+(total&&good===total?'feedback ok':'feedback err');tone(total>0&&good===total)
+});
+$$('[data-reset-step]').forEach(b=>b.onclick=()=>{
+ let n=b.dataset.resetStep;
+ resetAnswers($('.step[data-step="'+n+'"]'));
+ $('[data-feedback-step="'+n+'"]').textContent=''
+});
+$$('.cls').forEach(b=>b.onclick=()=>{
+ const card=b.closest('[data-class]');card.dataset.selected=b.dataset.choice;
+ card.querySelectorAll('.cls').forEach(x=>x.classList.toggle('picked',x===b));
+ const good=card.dataset.class===b.dataset.choice;
+ card.querySelector('.math-msg').textContent=good?'✓ ¡Correcto!':'Revisa el resultado de la suma.';
+ card.querySelector('.math-msg').className='math-msg '+(good?'feedback ok':'feedback err');
+ tone(good)
+});
 function oral(){let t=d.nums?d.nums[pairIndex%d.nums.length]:d.families?d.families[pairIndex%d.families.length].reduce((a,b)=>a+b,0):10;let a=Math.min(t-1,(pairIndex%Math.max(1,t-1))+1);$('#oralQuestion').textContent=t+' = '+a+' + ?';$('#oralQuestion').dataset.solution=t-a;$('#oralExplain').textContent=''}$('#oralReveal').onclick=()=>{let x=$('#oralQuestion');x.textContent=x.textContent.replace('?',x.dataset.solution);$('#oralExplain').textContent='Explica cómo has encontrado el complemento.';tone(true)};$('#oralNext').onclick=()=>{pairIndex++;oral()};$('#oralSpeak').onclick=()=>say($('#oralQuestion').textContent.replace('?', 'qué número'));oral();
 if($('#mentalHear')){function hear(){let v=d.mental[mentalIndex%d.mental.length];$('#mentalHear').dataset.number=v;const spoken={10:'cinco más cinco',7:'cuatro más tres',9:'seis más tres',6:'cuatro más dos',5:'dos más tres',4:'uno más tres',3:'uno más dos'};say('¿Cuánto es '+spoken[v]+'?')}$('#mentalHear').onclick=hear;$('#mentalNext').onclick=()=>{mentalIndex++;hear()};$$('[data-mental]').forEach(b=>b.onclick=()=>{let v=Number($('#mentalHear').dataset.number||d.mental[mentalIndex%d.mental.length]),good=Number(b.dataset.mental)===v;$('#mentalInfo').textContent=good?'✓ Correcto.':'Prueba otra vez.';tone(good)});$('#mentalHear').dataset.number=d.mental[0]}
 if($('#orderButtons')){let sequence=[],descending=false;function orderDraw(){$('#orderButtons').innerHTML=[7,2,9,4,1,6,10,3,8,5].map(n=>'<button class="math-btn" data-num="'+n+'" '+(sequence.includes(n)?'disabled':'')+'>'+n+'</button>').join('');$$('[data-num]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.num),expect=descending?10-sequence.length:sequence.length+1;if(n!==expect){$('#orderInfo').textContent='Ese número no sigue el orden. Busca '+expect+'.';tone(false);return}sequence.push(n);$('#orderChosen').textContent=sequence.join(' · ');$('#orderInfo').textContent=sequence.length===10?'✓ ¡Orden completo!':'✓ Sigue con el siguiente.';tone(true);orderDraw()})}$('#asc').onclick=()=>{descending=false;sequence=[];$('#orderChosen').textContent='';orderDraw()};$('#desc').onclick=()=>{descending=true;sequence=[];$('#orderChosen').textContent='';orderDraw()};orderDraw()}
