@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de evaluación OAOA · Canarias · CEIP Camino Largo</title>
+<style>
+:root{--ink:#17384e;--muted:#60798a;--line:#c8dce7;--bg:#eef7fb;--blue:#469ac7}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:2px solid var(--line);padding:16px max(16px,calc((100vw - 1200px)/2))}
+header a{color:#246f98;font-weight:800;text-decoration:none}h1{font-size:clamp(23px,3vw,32px);margin:7px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tab,.button{border:2px solid var(--line);background:#fff;border-radius:11px;padding:10px 15px;color:var(--ink);font:800 15px Arial;cursor:pointer}
+.tab.active{background:#dceffc;border-color:var(--blue)}.button.primary{background:#348ab8;color:#fff;border-color:#348ab8}
+main{max-width:1220px;margin:auto;padding:18px}.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:white;border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 16px #27475c10}
+label{font-weight:750;display:block;font-size:14px;margin:12px 0 5px}
+input[type=number],select{width:100%;padding:10px;border:2px solid #afcad9;border-radius:9px;font-size:16px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle}.inlinecheck{margin:12px 0;display:block;font-weight:700}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:13px 0}
+.note{background:#fff7d9;border:1px solid #dcbe74;border-radius:10px;padding:10px;font-size:13px;line-height:1.55}.small{font-size:12px;color:var(--muted);line-height:1.45}
+.doc{display:none}.doc.active{display:block}.doc h2{margin:0 0 12px}.preview{display:grid;gap:15px;justify-items:center}
+.sheet{width:min(100%,210mm);height:297mm;min-height:297mm;background:#fff;color:#152e3b;border:1px solid #aebec8;box-shadow:0 4px 14px #0001;padding:13mm 14mm 12mm;position:relative;overflow:hidden;font-family:Arial,sans-serif}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;border-bottom:2px solid #17384e;padding-bottom:7px;margin-bottom:12px}.sheet h3{margin:0 0 15px;font-size:20px}.meta{display:flex;justify-content:space-between;font-size:14px;margin-bottom:18px}
+.task{border:1.6px solid #8da6b6;border-radius:10px;padding:12px;margin:0 0 13px}.task h4{font-size:16px;margin:0 0 9px}.mathline{font-size:21px;font-weight:750;line-height:2}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.blank{display:inline-block;min-width:40px;height:27px;border-bottom:2px solid #536e7c;margin:0 5px}
+.dot{display:inline-block;width:11px;height:11px;border:1.4px solid #273a45;border-radius:100%;margin:2px}
+.visual{border:1px solid #b2c7d1;border-radius:8px;padding:9px;text-align:center;min-height:56px}
+.boxnum{display:inline-flex;min-width:42px;height:39px;border:2px solid #526c7c;align-items:center;justify-content:center;padding:5px;font-weight:850;font-size:22px}
+.branch{text-align:center;margin:10px auto}.branch svg{display:block;margin:auto}.parts{display:flex;justify-content:center;gap:50px}
+.coins{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:6px}.coin{border:2px solid #344d5c;width:45px;height:45px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:850}.note5{border:2px solid #344d5c;border-radius:4px;padding:10px;font-size:19px;font-weight:850}
+.response{height:34px;border-bottom:1px solid #9aafba;margin-top:7px}.drawzone{border:1px dashed #9aafba;min-height:85px;margin:8px 0}
+.pagefoot{position:absolute;bottom:9mm;left:14mm;right:14mm;border-top:1px solid #aac2d0;padding-top:5px;font-size:10px;display:flex;justify-content:space-between}
+.rubric{background:#fff;border:1px solid #bacbd6;padding:20px;max-width:1020px;margin:auto}.rubric h3{margin:22px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #b3c8d4;padding:8px;text-align:left;vertical-align:top}th{background:#e8f2f7}
+.rubric input[type=checkbox]{width:15px;height:15px}.levels th:not(:first-child){width:20%}.rubric .pagebreak{break-before:page}
+.guide{background:#fff;border:1px solid #bacbd6;padding:20px;max-width:1020px;margin:auto;line-height:1.55}
+.guide li{margin-bottom:8px}.pill{display:inline-block;padding:3px 8px;border-radius:7px;background:#e6f4fa;font-size:12px;font-weight:800}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.sheet{width:100%;height:auto;min-height:297mm;padding:9mm 10mm}.grid3{gap:4px}.task{padding:9px}}
+@page{size:A4;margin:0}
+@media print{
+ html,body{background:white}header,aside,.actions,.note,.small,.screen-only,nav{display:none!important}
+ main{padding:0;max-width:none}.layout{display:block}.panel{box-shadow:none;padding:0;border:0}
+ .doc{display:none!important}.doc.printing{display:block!important}
+ .preview{display:block}.sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:13mm 14mm 12mm!important;border:0!important;box-shadow:none!important;break-after:page;break-inside:avoid}
+ .sheet:last-child{break-after:auto}
+ .rubric,.guide{max-width:none;border:0;padding:13mm 14mm;box-shadow:none}
+ .rubric{font-size:11px}.rubric h3{font-size:17px}
+ .rubric table{font-size:10.5px}.rubric th,.rubric td{padding:5px}
+ .guide{font-size:12px}.pagebreak{break-before:page}
+}
+</style></head>
+<body><header><a href="../examenes/">← Exámenes</a> · <a href="../fichas/">Menú de fichas</a><h1>Generador de evaluación OAOA · Canarias</h1>
+<p style="margin:2px;color:#60798a">1.º Primaria · CEIP Camino Largo · Piloto curricular 2026–2027</p>
+<nav><button class="tab active" data-tab="exam">Cuadernillo</button><button class="tab" data-tab="rubric">Rúbrica de evaluación</button><button class="tab" data-tab="guide">Guía y retos</button></nav>
+</header><main><div class="layout"><aside class="panel">
+<h2 style="margin:0">Configurar prueba</h2>
+<div class="controls"><div><label for="start">Ficha inicial</label><input id="start" type="number" min="1" max="41" value="1"></div><div><label for="end">Ficha final</label><input id="end" type="number" min="1" max="41" value="41"></div></div>
+<label for="length">Extensión escrita A4</label><select id="length"><option value="1">1 página</option><option value="2">2 páginas</option><option value="3">3 páginas</option><option value="4" selected>4 páginas</option></select>
+<label for="mode">Modalidad</label><select id="mode"><option value="global">Global · Estrategias representativas</option></select>
+<label for="difficulty">Nivel</label><select id="difficulty"><option value="ordinaria">Ordinaria</option></select>
+<label class="inlinecheck"><input id="manip" type="checkbox" checked> Incluir retos manipulativos</label>
+<label class="inlinecheck"><input id="oral" type="checkbox" checked> Incluir observación oral</label>
+<div class="actions"><button class="button primary" id="generate">↻ Generar prueba</button></div>
+<div class="note" id="coverage" role="status">Prueba global piloto 1–41 · 4 páginas. Rúbrica, soluciones y retos incluidos.</div>
+<p class="small">La rúbrica forma parte de todas las pruebas. No se asigna automáticamente una calificación de área. El piloto utiliza 13 actividades seleccionadas del bloque trabajado; los intervalos parciales deben validarse con la programación real.</p>
+<h3>Exportar documentos</h3>
+<div class="actions"><button class="button" data-print="exam">🖨 Prueba / PDF</button><button class="button" data-print="rubric">🖨 Rúbrica / PDF</button><button class="button" data-print="guide">🖨 Guía / PDF</button></div>
+<p class="small">Para generar PDF, utiliza «Guardar como PDF» en el cuadro de impresión del navegador. La prueba y la rúbrica se imprimen por separado.</p>
+</aside>
+<section class="panel" style="min-width:0"><div id="exam" class="doc active"><h2 class="screen-only">Vista previa · Cuadernillo del alumnado</h2><div class="preview" id="examPages"></div></div>
+<div id="rubric" class="doc"><h2 class="screen-only">Rúbrica analítica vinculada a las evidencias</h2><div class="rubric" id="rubricBody"></div></div>
+<div id="guide" class="doc"><h2 class="screen-only">Guía, soluciones y retos</h2><div class="guide" id="guideBody"></div></div>
+</section></div></main>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const rows=[
+{key:'1.1',name:'Comprende el problema y representa datos',tasks:['T13','M3'],indicator:'Reconoce los datos y representa el problema parte–todo.'},
+{key:'2.1',name:'Elige y aplica estrategias pertinentes',tasks:['T6','T7','T8','T9','T10','M3'],indicator:'Selecciona una estrategia y la aplica de modo coherente.'},
+{key:'2.2',name:'Selecciona operación aditiva coherente',tasks:['T13','M3'],indicator:'Relaciona la operación con la pregunta del enunciado.'},
+{key:'2.3',name:'Comprueba solución y la explica',tasks:['T13','M3'],indicator:'Verifica que la respuesta es razonable.'},
+{key:'3.1',name:'Investiga patrones y relaciones',tasks:['T5','T7','T10','M1','M2'],indicator:'Encuentra y contrasta parejas y patrones.'},
+{key:'4.1',name:'Reconoce regularidades en secuencias',tasks:['T1','T2','M2'],indicator:'Reconoce el orden y las regularidades de una serie.'},
+{key:'4.2',name:'Resuelve secuencias o patrones',tasks:['T1','M2'],indicator:'Completa secuencias y explica la regla.'},
+{key:'5.2',name:'Conecta matemáticas y vida cotidiana',tasks:['T11','T12','T13'],indicator:'Interpreta y compara cantidades monetarias y contextos familiares.'},
+{key:'6.1',name:'Comprende vocabulario matemático',tasks:['T8','T9','T10','T11','T12','T13','M1','M2','M3'],indicator:'Utiliza correctamente total, parte, sumando, anterior y posterior.'},
+{key:'6.2',name:'Comunica ideas y procesos matemáticos',tasks:['T10','T13','M1','M2','M3'],indicator:'Explica con lenguaje o representación una estrategia matemática.'}
+];
+const descriptors=[
+{title:'Representación de problemas · 1.1',v:['No identifica total y partes.','Representa los datos con apoyos ordinarios.','Representa los datos con autonomía creciente.','Justifica por qué su esquema responde al problema.']},
+{title:'Estrategia y operación · 2.1 / 2.2',v:['No selecciona estrategia coherente.','Aplica una estrategia adecuada.','Elige y aplica una estrategia con autonomía.','Contrasta y justifica alternativas pertinentes.']},
+{title:'Comprobación · 2.3',v:['No contrasta la respuesta.','Comprueba con guía ordinaria.','Revisa y comunica el procedimiento.','Verifica y argumenta la coherencia de la solución.']},
+{title:'Parejas y relaciones · 3.1',v:['No relaciona partes y total.','Encuentra parejas con apoyo.','Encuentra varias descomposiciones y las explica.','Generaliza relaciones y contrasta alternativas.']},
+{title:'Series y patrones · 4.1 / 4.2',v:['No completa la serie.','Reconoce la regularidad con guía.','Completa y describe el patrón autónomamente.','Utiliza la regla para predecir nuevos términos.']},
+{title:'Dinero y contexto · 5.2',v:['Confunde valores monetarios.','Suma valores y reconoce equivalencias sencillas.','Compara combinaciones equivalentes.','Inventa equivalencias y las justifica.']},
+{title:'Comunicación · 6.1 / 6.2',v:['El lenguaje no permite comprender el proceso.','Utiliza vocabulario básico para explicar.','Expresa procesos con claridad.','Explica con precisión y revisa argumentos.']}
+];
+const strategies=[
+{n:1,label:'Numeración y orden',min:1,max:15,ids:['T1','T2','T3']},
+{n:2,label:'Parejas y sumas',min:16,max:33,ids:['T4','T5','T6','T7']},
+{n:3,label:'Diagramas, ladrillos y árbol',min:23,max:41,ids:['T8','T9','T10']},
+{n:4,label:'Dinero y problema',min:34,max:41,ids:['T11','T12','T13']}
+];
+let state={start:1,end:41,pages:4,manip:true,oral:true,groups:[]};
+function escapeHtml(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const B='<span class="blank"></span>';
+function numsWithBlanks(a){return a.map(x=>x===null?B:x).join(' &nbsp; ')}
+function dots(n){return Array.from({length:n},()=>'<span class="dot"></span>').join('')}
+function diagram(n,a){return '<div class="branch"><div class="boxnum">'+n+'</div><svg width="170" height="32" viewBox="0 0 170 32"><path d="M85 0 L40 31 M85 0 L130 31" fill="none" stroke="#304857" stroke-width="2.5"/></svg><div class="parts"><div class="boxnum">'+a+'</div><div class="boxnum">?</div></div></div>'}
+function task(id,title,content){return '<div class="task" data-task="'+id+'"><h4>'+id.replace('T','')+'. '+title+'</h4>'+content+'</div>'}
+const T={
+T1:()=>task('T1','Completa las series numéricas.','<div class="mathline">'+numsWithBlanks([1,2,null,4,null,6,null,8,null,10])+'</div><div class="mathline">'+numsWithBlanks([10,null,8,null,6,null,4,null,2,1])+'</div>'),
+T2:()=>task('T2','Escribe el anterior y el posterior.','<div class="mathline">'+B+' &nbsp;3&nbsp; '+B+' &nbsp;&nbsp;&nbsp; '+B+' &nbsp;6&nbsp; '+B+' &nbsp;&nbsp;&nbsp; '+B+' &nbsp;9&nbsp; '+B+'</div>'),
+T3:()=>task('T3','Cuenta los puntos y escribe el total.','<div class="grid2">'+[4,7,9,10].map(n=>'<div class="visual">'+dots(n)+'<div>'+B+'</div></div>').join('')+'</div>'),
+T4:()=>task('T4','Rodea todas las sumas que forman 5.','<div class="mathline">1 + 4 &nbsp;&nbsp; 2 + 2 &nbsp;&nbsp; 3 + 2 &nbsp;&nbsp; 5 + 0</div><div class="response">Explica cómo lo has sabido:</div>'),
+T5:()=>task('T5','Caza el número: completa las parejas.','<div class="mathline">8 = 3 + '+B+' &nbsp;&nbsp; Otra pareja: 8 = '+B+' + '+B+'</div><div class="mathline">9 = 5 + '+B+' &nbsp;&nbsp; Otra pareja: 9 = '+B+' + '+B+'</div><div class="mathline">10 = 7 + '+B+' &nbsp; Otra pareja: 10 = '+B+' + '+B+'</div>'),
+T6:()=>task('T6','Calcula las sumas.','<div class="grid3">'+['4 + 2','5 + 3','6 + 1','3 + 3','7 + 2','8 + 2'].map(x=>'<div class="mathline">'+x+' = '+B+'</div>').join('')+'</div>'),
+T7:()=>task('T7','Pinta las sumas que dan 8. Marca las menores de 8.','<div class="mathline">3 + 5 &nbsp; 4 + 2 &nbsp; 1 + 7</div><div class="mathline">2 + 3 &nbsp; 4 + 4 &nbsp; 3 + 4</div><div class="small" style="color:#334">Si da 8, colorea; si es menor, haz una cruz.</div>'),
+T8:()=>task('T8','Completa los diagramas parte-todo.','<div class="grid2">'+[[5,2],[7,3],[9,5],[10,6]].map(v=>diagram(v[0],v[1])).join('')+'</div>'),
+T9:()=>task('T9','Completa los ladrillos. Las partes forman el total.','<div class="grid3">'+[[null,3,4],[9,5,null],[10,null,3]].map(([n,a,b])=>'<div class="visual"><div class="boxnum">'+(n===null?'?':n)+'</div><div style="display:flex;justify-content:center"><div class="boxnum">'+(a===null?'?':a)+'</div><div class="boxnum">'+(b===null?'?':b)+'</div></div></div>').join('')+'</div>'),
+T10:()=>task('T10','Completa el árbol: descompón primero el 7.','<div style="text-align:center"><div class="boxnum">7</div><div class="mathline">↙ &nbsp;&nbsp; ↘</div><span class="boxnum">5</span> &nbsp;&nbsp; <span class="boxnum">?</span><p style="font-size:14px">Ahora descompón el 5 en 2 y otra parte.</p><span class="boxnum">2</span> &nbsp;&nbsp; <span class="boxnum">?</span></div>'),
+T11:()=>task('T11','Sacos de Paco: suma el valor del dinero.','<div class="grid2">'+[[5,1,1],[2,2,1],[5,2],[5,5]].map((set,i)=>'<div class="visual"><strong>Saco '+(i+1)+'</strong><div class="coins">'+set.map(x=>x===5?'<span class="note5">5 €</span>':'<span class="coin">'+x+' €</span>').join('')+'</div><strong>= '+B+' €</strong></div>').join('')+'</div>'),
+T12:()=>task('T12','¿Qué dos sacos tienen el mismo valor?','<div class="mathline">Saco '+B+' y saco '+B+'</div><div class="response">¿Por qué?</div>'),
+T13:()=>task('T13','Lee, dibuja, calcula y responde.','<p style="font-size:17px;line-height:1.5">En un estuche hay <strong>8 lápices</strong>. Cinco son azules. <strong>¿Cuántos lápices NO son azules?</strong></p><strong>Dibujo o diagrama:</strong><div class="drawzone"></div><div class="mathline">Operación: '+B+' &nbsp; Resultado: '+B+'</div><div class="response">Respuesta:</div><div class="response">He comprobado mi respuesta: ☐ Sí &nbsp; ☐ Aún no</div>')
+};
+const solution={
+T1:'Ascendente: 3, 5, 7, 9. Descendente: 9, 7, 5, 3.',
+T2:'2–3–4; 5–6–7; 8–9–10.',
+T3:'4, 7, 9 y 10.',
+T4:'1+4, 3+2 y 5+0. 2+2 es 4.',
+T5:'8=3+5; 9=5+4; 10=7+3; otras parejas válidas no repetidas.',
+T6:'6, 8, 7, 6, 9 y 10.',
+T7:'Dan 8: 3+5, 1+7 y 4+4. Menores: 4+2, 2+3 y 3+4.',
+T8:'5=2+3; 7=3+4; 9=5+4; 10=6+4.',
+T9:'7=3+4; 9=5+4; 10=7+3.',
+T10:'7=5+2 y 5=2+3.',
+T11:'7 €, 5 €, 7 € y 10 €.',
+T12:'Sacos 1 y 3: 7 €.',
+T13:'3 lápices; 8=5+3; respuesta completa y verificación.'
+};
+function activeIds(){return state.groups.flatMap(g=>g.ids)}
+function compute(){
+ let a=Number($('#start').value),b=Number($('#end').value),n=Number($('#length').value);
+ const status=$('#coverage');
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>41||a>b){status.textContent='Intervalo incorrecto. Selecciona páginas entre 1 y 41 y con inicio anterior al final.';return false}
+ state.start=a;state.end=b;state.pages=n;state.manip=$('#manip').checked;state.oral=$('#oral').checked;
+ const eligible=strategies.filter(g=>g.max>=a&&g.min<=b);
+ if(!eligible.length){status.textContent='No hay tareas del banco piloto para ese intervalo.';return false}
+ // El cuadernillo de referencia de cuatro páginas se conserva íntegro para 1–41.
+ if(a===1&&b===41&&n===4){state.groups=strategies;status.textContent='Cobertura piloto completa: 13 tareas, 4 páginas A4, rúbrica y retos complementarios.';return true}
+ const chosen=eligible.slice(0,n);
+ while(chosen.length<n){let latest=eligible[(chosen.length)%eligible.length];chosen.push({...latest,ids:latest.ids.slice(0,Math.max(1,Math.floor(latest.ids.length/2)))})}
+ state.groups=chosen;
+ status.textContent='AVISO: versión parcial de '+n+' página(s). Se han seleccionado '+chosen.flatMap(x=>x.ids).length+' actividades; la cobertura de otras estrategias del intervalo no queda demostrada. Verifica la correspondencia con el libro y las evidencias antes de calificar.';
+ return true
+}
+function pageHtml(group,i){const ids=group.ids;return '<article class="sheet"><div class="sheet-head"><span>MATEMÁTICAS OAOA · 1.º DE PRIMARIA</span><span>'+(i+1)+' / '+state.groups.length+'</span></div><h3>'+group.label+'</h3><div class="meta"><span>Nombre: __________________</span><span>Fecha: __________</span></div>'+ids.map(id=>T[id]()).join('')+'<div class="pagefoot"><span>CEIP Camino Largo · Evaluación OAOA · Fichas '+state.start+'–'+state.end+'</span><span>Modelo de prueba · Ordinaria</span></div></article>'}
+function renderRubric(){
+ const ids=new Set(activeIds());if(state.manip||state.oral)['M1','M2','M3'].forEach(x=>ids.add(x));
+ const active=rows.filter(r=>r.tasks.some(id=>ids.has(id)));
+ const levels=['IN','SU/BI','NT','SB'];
+ const primary='<h2>Rúbrica analítica · Evaluación OAOA '+state.start+'–'+state.end+'</h2><p>Alumno/a: __________________________ &nbsp; Grupo: ______ &nbsp; Fecha: __________</p><p><strong>Rúbrica instrumental</strong>: descriptores de este cuadernillo alineados orientativamente con las rúbricas oficiales de Matemáticas del primer ciclo. No sustituye sus descriptores completos ni la evaluación continua.</p>';
+ const table='<h3>Registro de evidencias por criterio</h3><table><thead><tr><th>Criterio</th><th>Indicador observable</th><th>Evidencias</th>'+levels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+active.map(r=>'<tr><td><strong>'+r.key+'</strong></td><td>'+r.name+'<div class="small">'+r.indicator+'</div></td><td>'+r.tasks.filter(id=>ids.has(id)).join(', ')+'</td>'+levels.map(x=>'<td><label style="margin:0;text-align:center"><input aria-label="'+r.key+' '+x+'" type="checkbox"></label></td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const table2='<h3>Descriptores observables del instrumento</h3><table class="levels"><thead><tr><th>Desempeño</th>'+levels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+descriptors.filter(d=>active.some(r=>d.title.includes(r.key))).map(d=>'<tr><td><strong>'+d.title+'</strong></td>'+d.v.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const support='<h3>Apoyos y observaciones</h3><p>AU: autónomo con material opcional · VG: guía verbal puntual · MD: modelado del docente · NE: no evaluable.</p><p>Fortalezas: ________________________________________________________________________</p><p>Necesita consolidar: _______________________________________________________________</p><p>Apoyos: __________ &nbsp; Observaciones: ______________________________________________</p><p class="small">La utilización autónoma de regletas no disminuye el nivel. Criterios no presentes en esta prueba: '+rows.filter(r=>!active.includes(r)).map(r=>r.key).join(', ') +'.</p>';
+ $('#rubricBody').innerHTML=primary+table+'<div class="pagebreak"></div>'+table2+support;
+}
+function renderGuide(){
+ const ids=activeIds(),retos=[];
+ if(state.manip){retos.push('<h3>M1 · Caza del 8 (3–4 min)</h3><p>Regletas 1–8. Construye el 8 de tres formas diferentes y explica por qué las parejas valen 8. Evidencias: representación, diversidad de parejas, justificación, apoyos. Criterios candidatos: 3.1 y 6.2.</p>');
+ retos.push('<h3>M2 · Árbol del 7 (3–4 min)</h3><p>Construye 7, sepáralo en 5 y otra parte; después descompón 5 en 2 y otra parte. Explica qué parte cambia y cómo lo compruebas. Criterios: 3.1, 4.1 y 6.2.</p>')}
+ if(state.oral)retos.push('<h3>M3 · Problema oral del estuche (3–4 min)</h3><p>«Había 8 lápices; 5 son azules. ¿Cuántos no son azules?». Representa con regletas y explica qué harías para comprobarlo. Criterios: 1.1, 2.1, 2.2, 2.3 y 6.2.</p>');
+ $('#guideBody').innerHTML='<h2>Guía docente y solucionario · Prueba '+state.start+'–'+state.end+'</h2><p><span class="pill">Nivel ordinario</span> <span class="pill">'+state.groups.length+' páginas A4</span> <span class="pill">1.º Primaria</span></p><p>Administración sugerida: cuadernillo en sesiones breves; retos individuales aparte. No penalizar de forma automática el uso autónomo de regletas ni confundir error de escritura con error conceptual.</p><h3>Soluciones</h3><table><thead><tr><th>Tarea</th><th>Solución / observaciones</th></tr></thead><tbody>'+ids.map(id=>'<tr><td>'+id+'</td><td>'+escapeHtml(solution[id])+'</td></tr>').join('')+'</tbody></table><h2>Retos complementarios</h2>'+(retos.join('')||'<p>No se han seleccionado retos adicionales.</p>')+'<h3>Registro rápido</h3><table><thead><tr><th>Reto</th><th>Construcción</th><th>Explicación</th><th>Comprobación</th><th>Apoyo</th></tr></thead><tbody>'+['M1','M2','M3'].filter(x=>retos.join('').includes(x)).map(x=>'<tr><td>'+x+'</td><td>☐ correcta ☐ parcial ☐ no</td><td>☐ clara ☐ parcial</td><td>☐ sí ☐ no</td><td>AU / VG / MD / NE</td></tr>').join('')+'</tbody></table><h3>Referencia normativa y cautelas</h3><p>Currículo: Decreto 211/2022; evaluación: Orden de 31/05/2023; rúbricas oficiales Matemáticas 1.º ciclo (Resolución de 15/05/2025). La adaptación instrumental debe contrastarse con el descriptor oficial exacto. Las instrucciones posteriores 2026–2027 requieren revisión documental por el centro antes de utilizar el instrumento como plantilla institucional.</p><p><a href="https://www.gobiernodecanarias.org/boc/2022/231/001.html">Currículo</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/110/001.html">Evaluación</a> · <a href="https://www.gobiernodecanarias.org/cmsgob1/export/sites/educacion/web/_galerias/descargas/rubricas/primaria-2025/20250515_rubricas-primaria-matematicas-primer-ciclo.pdf">Rúbrica oficial</a></p>';
+}
+function generate(){if(!compute())return;$('#examPages').innerHTML=state.groups.map(pageHtml).join('');renderRubric();renderGuide()}
+function show(tab){$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));$$('.doc').forEach(x=>x.classList.toggle('active',x.id===tab))}
+$$('.tab').forEach(x=>x.addEventListener('click',()=>show(x.dataset.tab)));
+$('#generate').addEventListener('click',generate);
+$$('[data-print]').forEach(x=>x.addEventListener('click',()=>{
+ const name=x.dataset.print;const target=document.getElementById(name);
+ $$('.doc').forEach(d=>d.classList.toggle('printing',d===target));
+ const cleanup=()=>{$$('.doc').forEach(d=>d.classList.remove('printing'));window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup);
+ try{window.print()}catch(e){cleanup();alert('No se pudo abrir la impresión: '+e.message)}
+ setTimeout(cleanup,2500);
+}));
+generate();
+})();
+</script></body></html>
