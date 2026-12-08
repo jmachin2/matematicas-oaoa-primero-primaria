@@ -101,3 +101,21 @@
 @media(max-width:850px){.oaoa-p22-rod{--unit:23px}.oaoa-p22-manip{padding:9px}.oaoa-p22-tray{gap:3px}.pdf-layout{height:auto;min-height:680px}.pdf-panel{min-height:610px}.pdf-preview{max-height:68vh;overflow:auto}}
 
 #richPrintHost{height:calc(100% - 40px);min-height:0;display:flex;flex-direction:column;gap:8px}#richPrintHost .pdf-layout{flex:1;min-height:0;height:auto}#richPrintHost .pdf-preview{max-height:100%}#richPrintHost .pdf-panel{overflow:hidden}@media(max-width:920px){#richPrintHost{height:auto;min-height:0}#richPrintHost .pdf-layout{min-height:620px}#richPrintHost .pdf-preview{min-height:300px;max-height:65vh}}
+
+/* Corregido: imprimir únicamente el problema cuando se solicita en la pestaña 6. */
+@media print{
+ body.printing-problem{background:white!important}
+ body.printing-problem #app{height:auto!important;display:block!important}
+ body.printing-problem .app{height:auto!important;display:block!important;overflow:visible!important}
+ body.printing-problem .main{display:block!important;height:auto!important;overflow:visible!important}
+ body.printing-problem .step{display:none!important}
+ body.printing-problem .step[data-step="6"]{display:block!important;position:static!important;height:auto!important;overflow:visible!important}
+ body.printing-problem .step[data-step="8"]{display:none!important}
+ body.printing-problem .book-problem{width:100%;border:0;box-shadow:none;padding:0}
+ body.printing-problem .book-actions,body.printing-problem .answer-row,body.printing-problem .book-feedback{display:none!important}
+ body.printing-problem .book-problem .book-layout{grid-template-columns:1.3fr 1fr}
+ body.printing-problem .book-problem textarea{border:1px solid #888;min-height:75px}
+}
+#sheetStatus{font-size:.83rem;color:#486b81}
+#mathSheet iframe{background:white;display:block}
+#mathSheet canvas{z-index:3}
