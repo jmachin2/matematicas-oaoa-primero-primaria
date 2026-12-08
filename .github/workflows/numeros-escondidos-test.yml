@@ -36,14 +36,14 @@ jobs:
             assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==2
             assert w.execute_script("""
               return [...document.querySelectorAll('.math-row')].every(row=>{
-                const a=Number(row.querySelectorAll('.digit-box span')[0].textContent);
-                const b=Number(row.querySelectorAll('.digit-box span')[1].textContent);
+                const a=Number(row.querySelectorAll('.digit-box > span')[0].textContent);
+                const b=Number(row.querySelectorAll('.digit-box > span')[1].textContent);
                 return a+b===8
               })
             """),"No todas las parejas suman 8"
             assert w.execute_script("""
               const row=document.querySelectorAll('.math-row')[3];
-              return [...row.querySelectorAll('.digit-box span')].map(e=>Number(e.textContent)).join(',')==='4,4'
+              return [...row.querySelectorAll('.digit-box > span')].map(e=>Number(e.textContent)).join(',')==='4,4'
             """),"Debe incluir la pareja doble 4+4"
             assert w.find_elements(By.CSS_SELECTOR,'[data-cover="0-0"]'),"Debe tapar el 7"
             assert w.find_elements(By.CSS_SELECTOR,'[data-cover="3-1"]'),"Debe tapar un 4"
@@ -72,8 +72,8 @@ jobs:
               assert w.execute_script("""
                 const target=Number(document.querySelector('#targetNumber').textContent);
                 return [...document.querySelectorAll('.math-row')].every(row=>{
-                  const a=Number(row.querySelectorAll('.digit-box span')[0].textContent);
-                  const b=Number(row.querySelectorAll('.digit-box span')[1].textContent);
+                  const a=Number(row.querySelectorAll('.digit-box > span')[0].textContent);
+                  const b=Number(row.querySelectorAll('.digit-box > span')[1].textContent);
                   return a+b===target;
                 })
               """),('Total matemático incorrecto',number)
