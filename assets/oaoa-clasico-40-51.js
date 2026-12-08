@@ -64,17 +64,55 @@ else if(p===45)detail='<p>Ordena del 1 al 10:</p><div class="math-tools"><button
 else if(p===44)detail='<p>82 · Escucha y señala el resultado:</p><div class="math-tools"><button class="math-btn primary" id="mentalHear">🔊 Escuchar número</button><button class="math-btn" id="mentalNext">Otro número</button></div><div class="math-grid">'+[10,7,9,6,5,4,3].map(n=>'<button class="math-btn math-choice" data-mental="'+n+'">'+n+'</button>').join('')+'</div><div id="mentalInfo" class="math-msg"></div>';
 else detail='<div class="visual-board">'+r(2)+r(1)+'<span style="font-size:32px">=</span>'+r(3)+'</div><p>¿Qué permanece y qué cambia al intercambiar o retirar una parte?</p>';
 return '<div class="rule">'+esc(blocks[p].observe)+'</div>'+detail+'<div class="math-tools"><button class="math-btn primary" data-check-step="5">✓ Comprobar</button><button class="math-btn" data-reset-step="5">↻ Limpiar</button></div><div class="math-msg" data-feedback-step="5"></div>'}
+
+const problemData={
+40:{text:'Hay 10 bloques en una construcción. Cinco están colocados. ¿Cuántos faltan?',total:10,known:5,answer:5,op:'sub',expr:'10-5',unit:'bloques'},
+41:{text:'En un saco hay un billete de 5 € y dos monedas de 1 €. ¿Cuánto dinero hay?',total:7,known:5,answer:7,op:'sum',expr:'5+1+1',unit:'euros'},
+42:{text:'Hay 10 lápices en un estuche. Cogemos 7. ¿Cuántos quedan?',total:10,known:7,answer:3,op:'sub',expr:'10-7',unit:'lápices'},
+43:{text:'Diez fichas forman una colección. Separamos 6. ¿Cuántas quedan?',total:10,known:6,answer:4,op:'sub',expr:'10-6',unit:'fichas'},
+44:{text:'En un saco hay un billete de 5 € y una moneda de 2 €. ¿Cuánto dinero hay en total?',total:7,known:5,answer:7,op:'sum',expr:'5+2',unit:'euros'},
+45:{text:'En una fila hay 6 niños. Llegan 3 niños más. ¿Cuántos hay ahora?',total:9,known:6,answer:9,op:'sum',expr:'6+3',unit:'niños'},
+46:{text:'Tenemos 7 regletas pequeñas. Utilizamos 4. ¿Cuántas quedan?',total:7,known:4,answer:3,op:'sub',expr:'7-4',unit:'regletas'},
+47:{text:'Formamos el 9 con una regleta de 5. ¿Cuánto falta hasta 9?',total:9,known:5,answer:4,op:'sub',expr:'9-5',unit:'unidades'},
+48:{text:'Queremos completar 10 fichas. Ya tenemos 8. ¿Cuántas faltan?',total:10,known:8,answer:2,op:'sub',expr:'10-8',unit:'fichas'},
+49:{text:'Para llegar a 10 tengo 6. ¿Qué complemento necesito?',total:10,known:6,answer:4,op:'sub',expr:'10-6',unit:'unidades'},
+50:{text:'Hay 8 fichas. Retiramos 3. ¿Cuántas quedan? Escribe también una suma que lo compruebe.',total:8,known:3,answer:5,op:'sub',expr:'8-3',unit:'fichas'},
+51:{text:'Hay 9 piezas. Quitamos 4. ¿Cuántas quedan? Comprueba con la suma relacionada.',total:9,known:4,answer:5,op:'sub',expr:'9-4',unit:'piezas'}
+};
 function buildProblem(){
-let problem,known,total,answer;
-if(p===42){problem='Hay 10 lápices en un estuche. Cogemos 7. ¿Cuántos quedan?';known=7;total=10;answer=3}
-else if(p===41||p===44){problem='En un saco hay 5 euros y 2 euros. ¿Cuánto dinero hay en total?';known=5;total=7;answer=7}
-else if(p===50||p===51){problem='Hay 8 fichas. Se retiran 3. ¿Cuántas quedan?';known=3;total=8;answer=5}
-else if(p===45){problem='En una fila hay 6 niños. Se suman 3 niños más. ¿Cuántos hay ahora?';known=6;total=9;answer=9}
-else {total=10;known=6;answer=4;problem='En una colección de 10 cromos tengo 6. ¿Cuántos me faltan?'}
-const isSum=(p===41||p===44||p===45);
-return '<div class="book-problem"><h2 class="book-heading">Resolvemos un problema…</h2><p class="book-sub">Problema de práctica relacionado con la página '+p+'; no reproduce necesariamente el enunciado literal de la ficha.</p><p class="problem-text">'+problem+'</p><div class="book-layout"><div class="book-schema"><strong>Total</strong><div class="book-top">'+total+'</div><div class="book-stems"></div><div class="book-bottom"><div class="book-part"><div class="book-part-box">'+known+'</div><small>Parte conocida</small></div><div class="book-part"><div class="book-part-box">?</div><small>Parte desconocida</small></div></div></div><div class="book-side"><div class="book-label">Elijo la operación</div><label class="book-option add"><input name="operation" value="sum" type="radio"> Suma</label><label class="book-option sub"><input name="operation" value="sub" type="radio"> Resta</label><div class="book-label">Operación</div><input class="book-operation" id="bookOperation" placeholder="Escribe la operación"><div id="bookFeedback" class="book-feedback"></div></div></div><div class="book-label" style="text-align:left">Respuesta</div><textarea class="book-answer" id="bookAnswer"></textarea><div class="book-actions"><button id="bookHelp">🧩 Ayuda con regletas</button><button id="bookCheck">✓ Comprobar</button><button id="bookReset">↻ Limpiar</button><button id="bookPrint">🖨 Imprimir</button></div><div id="bookHelpText" class="notice" style="display:none"></div></div>';
+ const x=problemData[p];const isSum=x.op==='sum';const part=isSum?x.total-x.known:x.answer;
+ const choices=[x.answer,(x.answer+1)%11,(x.answer+2)%11].sort((a,b)=>a-b);
+ return '<div class="book-problem" id="printableProblem"><h2 class="book-heading">Resolvemos un problema…</h2>'
+ +'<p class="book-sub">Problema de práctica relacionado con la página '+p+'.</p>'
+ +'<p class="problem-text">'+x.text+'</p>'
+ +'<div class="book-layout"><div class="book-schema"><strong>Total</strong><div class="book-top">'+x.total+'</div><div class="book-stems"></div><div class="book-bottom"><div class="book-part"><div class="book-part-box">'+x.known+'</div><small>Parte conocida</small></div><div class="book-part"><div class="book-part-box">'+(isSum?part:'?')+'</div><small>Otra parte</small></div></div></div>'
+ +'<div class="book-side"><div class="book-label">1. Elijo la operación</div>'
+ +'<label class="book-option add"><input name="operation" value="sum" type="radio"> Suma</label>'
+ +'<label class="book-option sub"><input name="operation" value="sub" type="radio"> Resta</label>'
+ +'<div class="book-label">2. Escribo la operación</div><input class="book-operation" id="bookOperation" placeholder="Ej.: 10 − 7 = 3" aria-label="Escribe una operación con su resultado">'
+ +'<div class="book-label">3. Elijo el resultado</div><div class="answer-row" id="problemAnswers">'+choices.map(n=>'<button type="button" class="choice" data-problem-answer="'+n+'">'+n+'</button>').join('')+'</div>'
+ +'</div></div><div class="book-label" style="text-align:left;margin-top:12px">4. Escribo la respuesta completa</div>'
+ +'<textarea class="book-answer" id="bookAnswer" aria-label="Escribe la respuesta en una oración"></textarea>'
+ +'<div class="book-feedback" id="bookFeedback" role="status" aria-live="polite"></div>'
+ +'<div class="book-actions"><button type="button" id="bookHelp">🧩 Ayuda con regletas</button><button type="button" id="bookCheck">✓ Comprobar</button><button type="button" id="bookReset">↻ Limpiar</button><button type="button" id="bookPrint">🖨 Imprimir problema</button></div>'
+ +'<div id="bookHelpText" class="notice" style="display:none"></div></div>'
 }
-function buildSheet(){return '<div class="sheet-stage"><div class="viewer"><div class="sheet-layer" id="sheetLayer"><div class="math-sheet-view" id="mathSheet"><iframe loading="lazy" title="Consulta del libro original en Google Drive" src="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/preview#page='+p+'"></iframe><canvas id="annot" aria-label="Anotación digital sobre la ficha"></canvas></div></div></div><aside class="tools"><h3>Ficha original · P'+p+'</h3><div class="notice">Consulta la página '+p+' del PDF original. Si el visor no abre directamente la página, utiliza el enlace al libro. El lápiz permite escribir sobre esta superficie de trabajo.</div><div class="tool-grid"><button class="toolbtn active" data-tool="navigate">↕ Navegar</button><button class="toolbtn" data-tool="pen">✏️ Lápiz</button><button class="toolbtn" data-tool="highlight">🖍️ Resaltar</button><button class="toolbtn" data-tool="check">✓ Marca</button><button class="toolbtn" data-tool="eraser">⌫ Goma</button><button class="toolbtn" id="undoAnnot">↶ Deshacer</button><button class="toolbtn" id="clearAnnot">🧹 Limpiar</button></div><a class="control" href="https://drive.google.com/file/d/1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB/view" target="_blank" rel="noopener">↗ Abrir libro original</a></aside></div>'}
+function buildSheet(){
+ const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';
+ const preview='https://drive.google.com/file/d/'+id+'/preview';
+ const external='https://drive.google.com/file/d/'+id+'/view';
+ const pdf='https://drive.google.com/uc?export=download&id='+id+'#page='+p;
+ return '<div class="sheet-stage"><div class="viewer"><div class="sheet-layer" id="sheetLayer">'
+ +'<div class="math-sheet-view" id="mathSheet"><iframe id="originalFrame" loading="lazy" title="Libro original OAOA, buscar la página '+p+'" src="'+preview+'"></iframe><canvas id="annot" aria-label="Anotación digital sobre la ficha"></canvas></div></div></div>'
+ +'<aside class="tools"><h3>Libro original · Página '+p+'</h3>'
+ +'<div class="notice"><strong>Selecciona la página '+p+' en el PDF.</strong> El visor de Google Drive puede abrir el documento al principio. Usa el modo «Navegar» para desplazarte, o abre la página en el lector PDF del dispositivo.</div>'
+ +'<div class="tool-grid"><button class="toolbtn active" data-tool="navigate">↕ Navegar</button><button class="toolbtn" data-tool="pen">✏️ Lápiz</button><button class="toolbtn" data-tool="highlight">🖍️ Resaltar</button><button class="toolbtn" data-tool="check">✓ Marca</button><button class="toolbtn" data-tool="eraser">⌫ Goma</button><button class="toolbtn" id="undoAnnot">↶ Deshacer</button><button class="toolbtn" id="clearAnnot">🧹 Limpiar</button></div>'
+ +'<div class="math-tools"><button type="button" class="math-btn primary" id="previewMode">Visor Drive</button><button type="button" class="math-btn" id="nativeMode">Lector PDF</button></div>'
+ +'<a class="control" href="'+external+'" target="_blank" rel="noopener">↗ Abrir el libro en Google Drive</a>'
+ +'<a class="control" href="'+pdf+'" target="_blank" rel="noopener">↗ Intentar abrir en la página '+p+'</a>'
+ +'<p class="sub" id="sheetStatus">Si un visor no carga, utiliza el otro o abre el documento en una pestaña independiente.</p>'
+ +'</aside></div>'
+}
 function printExercises(){if(d.kind==='family')return d.families.map(([a,b])=>a+' + '+b+' = ____　 '+(a+b)+' − '+a+' = ____　 '+(a+b)+' − '+b+' = ____');
 if(d.kind==='money'||d.kind==='moneymental')return d.sacks.slice(0,5).map(x=>x.join(' € + ')+' € = ____ €');
 if(d.sums)return d.sums.map(x=>x.join(' + ')+' = ____');
@@ -98,11 +136,56 @@ $$('.cls').forEach(b=>b.onclick=()=>{const card=b.closest('[data-class]'),good=c
 function oral(){let t=d.nums?d.nums[pairIndex%d.nums.length]:d.families?d.families[pairIndex%d.families.length].reduce((a,b)=>a+b,0):10;let a=Math.min(t-1,(pairIndex%Math.max(1,t-1))+1);$('#oralQuestion').textContent=t+' = '+a+' + ?';$('#oralQuestion').dataset.solution=t-a;$('#oralExplain').textContent=''}$('#oralReveal').onclick=()=>{let x=$('#oralQuestion');x.textContent=x.textContent.replace('?',x.dataset.solution);$('#oralExplain').textContent='Explica cómo has encontrado el complemento.';tone(true)};$('#oralNext').onclick=()=>{pairIndex++;oral()};$('#oralSpeak').onclick=()=>say($('#oralQuestion').textContent.replace('?', 'qué número'));oral();
 if($('#mentalHear')){function hear(){let v=d.mental[mentalIndex%d.mental.length];$('#mentalHear').dataset.number=v;const spoken={10:'cinco más cinco',7:'cuatro más tres',9:'seis más tres',6:'cuatro más dos',5:'dos más tres',4:'uno más tres',3:'uno más dos'};say('¿Cuánto es '+spoken[v]+'?')}$('#mentalHear').onclick=hear;$('#mentalNext').onclick=()=>{mentalIndex++;hear()};$$('[data-mental]').forEach(b=>b.onclick=()=>{let v=Number($('#mentalHear').dataset.number||d.mental[mentalIndex%d.mental.length]),good=Number(b.dataset.mental)===v;$('#mentalInfo').textContent=good?'✓ Correcto.':'Prueba otra vez.';tone(good)});$('#mentalHear').dataset.number=d.mental[0]}
 if($('#orderButtons')){let sequence=[],descending=false;function orderDraw(){$('#orderButtons').innerHTML=[7,2,9,4,1,6,10,3,8,5].map(n=>'<button class="math-btn" data-num="'+n+'" '+(sequence.includes(n)?'disabled':'')+'>'+n+'</button>').join('');$$('[data-num]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.num),expect=descending?10-sequence.length:sequence.length+1;if(n!==expect){$('#orderInfo').textContent='Ese número no sigue el orden. Busca '+expect+'.';tone(false);return}sequence.push(n);$('#orderChosen').textContent=sequence.join(' · ');$('#orderInfo').textContent=sequence.length===10?'✓ ¡Orden completo!':'✓ Sigue con el siguiente.';tone(true);orderDraw()})}$('#asc').onclick=()=>{descending=false;sequence=[];$('#orderChosen').textContent='';orderDraw()};$('#desc').onclick=()=>{descending=true;sequence=[];$('#orderChosen').textContent='';orderDraw()};orderDraw()}
-$('#bookHelp').onclick=()=>{let e=$('#bookHelpText');e.style.display=e.style.display==='none'?'block':'none';e.innerHTML='Primero representa el total con regletas. Después separa las partes y decide si necesitas juntar o quitar.'};
-$('#bookCheck').onclick=()=>{let input=$('#bookOperation').value.replace(/\s/g,'').replace(/−/g,'-'),answer=$('#bookAnswer').value,picked=$('input[name="operation"]:checked')?.value,good=false;
-const expectations=({41:['sum','5+2',7],42:['sub','10-7',3],44:['sum','5+2',7],45:['sum','6+3',9],50:['sub','8-3',5],51:['sub','8-3',5]});let ex=expectations[p]||['sub','10-6',4];good=picked===ex[0]&&input.includes(ex[1])&&answer.includes(String(ex[2]));
-$('#bookFeedback').textContent=good?'✓ Explica tu estrategia.':'Comprueba los datos, elige la operación y escribe una respuesta completa.';tone(good)};
-$('#bookReset').onclick=()=>{$('#bookOperation').value='';$('#bookAnswer').value='';$$('input[name="operation"]').forEach(x=>x.checked=false);$('#bookFeedback').textContent=''};$('#bookPrint').onclick=()=>window.print();
+
+let selectedProblemAnswer=null;
+$$('[data-problem-answer]').forEach(button=>button.onclick=()=>{
+ selectedProblemAnswer=Number(button.dataset.problemAnswer);
+ $$('[data-problem-answer]').forEach(x=>x.classList.toggle('good',x===button));
+});
+$('#bookHelp').onclick=()=>{
+ const x=problemData[p],el=$('#bookHelpText');
+ el.style.display=el.style.display==='none'?'block':'none';
+ el.innerHTML='Representa el total con regletas o dibujos. '+(x.op==='sum'?'Junta las partes y calcula el total.':'Retira la parte conocida y comprueba cuánto queda.')+
+ '<div class="workrow" style="margin-top:9px">'+r(x.total)+'</div><p>El total es '+x.total+'. Una de las partes es '+x.known+'.</p>';
+};
+function normalizedOperation(value){return String(value||'').replace(/[−–—]/g,'-').replace(/×/g,'*').replace(/\s/g,'').replace(/€/g,'').toLowerCase()}
+function checkProblemOperation(value,x){
+ const cleaned=normalizedOperation(value);
+ if(!cleaned)return false;
+ const matches=cleaned.match(/^(\d+)([+\-])(\d+)(?:=(\d+))?$/);
+ if(!matches)return false;
+ const a=Number(matches[1]),op=matches[2],b=Number(matches[3]),result=matches[4]===undefined?null:Number(matches[4]);
+ const calculated=op==='+'?a+b:a-b;
+ return calculated===x.answer&&(result===null||result===x.answer)&&(op===(x.op==='sum'?'+':'-'));
+}
+$('#bookCheck').onclick=()=>{
+ const x=problemData[p],picked=$('input[name="operation"]:checked')?.value;
+ const operation=$('#bookOperation').value,answer=$('#bookAnswer').value.trim();
+ const validKind=picked===x.op;
+ const validOperation=checkProblemOperation(operation,x);
+ const validSelected=selectedProblemAnswer===x.answer;
+ const validSentence=new RegExp('(^|\\D)'+x.answer+'(\\D|$)').test(answer) && answer.length>=8;
+ const issues=[];
+ if(!validKind)issues.push('elige la operación adecuada');
+ if(!validOperation)issues.push('comprueba la operación y el resultado');
+ if(!validSelected)issues.push('elige el número correcto');
+ if(!validSentence)issues.push('escribe una oración completa con el resultado');
+ const ok=!issues.length;
+ $('#bookFeedback').textContent=ok?'✓ ¡Muy bien! '+x.answer+' '+x.unit+'. Explica cómo lo has comprobado.':'Revisa: '+issues.join('; ')+'.';
+ $('#bookFeedback').className='book-feedback '+(ok?'feedback ok':'feedback err');
+ tone(ok);
+};
+$('#bookReset').onclick=()=>{
+ selectedProblemAnswer=null;
+ $('#bookOperation').value='';$('#bookAnswer').value='';
+ $$('input[name="operation"]').forEach(x=>x.checked=false);
+ $$('[data-problem-answer]').forEach(x=>x.classList.remove('good','bad'));
+ $('#bookFeedback').textContent='';$('#bookFeedback').className='book-feedback';
+ $('#bookHelpText').style.display='none';
+};
+$('#bookPrint').onclick=()=>{document.body.classList.add('printing-problem');try{window.print()}finally{const reset=()=>document.body.classList.remove('printing-problem');window.addEventListener('afterprint',reset,{once:true});setTimeout(reset,1000)}};
+$('#previewMode').onclick=()=>{const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';$('#originalFrame').src='https://drive.google.com/file/d/'+id+'/preview';$('#sheetStatus').textContent='Visor Google Drive. Navega hasta la página '+p+' en los controles del PDF.'};
+$('#nativeMode').onclick=()=>{const id='1kDDt6by7DsmGHHMrXVqcMUpFkual-RKB';$('#originalFrame').src='https://drive.google.com/uc?export=download&id='+id+'#page='+p;$('#sheetStatus').textContent='Lector PDF del navegador: si no carga, pulsa «Abrir el libro en Google Drive».'};
 let canvas=$('#annot'),ctx=canvas.getContext('2d');
 function sizeCanvas(){let x=$('#mathSheet').getBoundingClientRect();const dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.floor(x.width*dpr));canvas.height=Math.max(1,Math.floor(x.height*dpr));draw()}
 function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let pa of paths){ctx.beginPath();ctx.strokeStyle=pa.color;ctx.lineWidth=pa.width*(window.devicePixelRatio||1);ctx.lineCap='round';ctx.lineJoin='round';pa.points.forEach(([x,y],i)=>{if(i)ctx.lineTo(x*canvas.width,y*canvas.height);else ctx.moveTo(x*canvas.width,y*canvas.height)});ctx.stroke()}}
