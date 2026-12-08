@@ -41,9 +41,9 @@ button:disabled{opacity:.5;cursor:not-allowed}.note{font-size:14px;background:#f
 .hidden{display:none!important}.page-list{display:flex;flex-wrap:wrap;gap:5px}.page-pill{border-radius:25px;padding:5px 9px;border:1px solid #ccdfe8;font-size:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sheet{font-size:clamp(9px,2.4vw,16px)}.panel{padding:12px}.task{padding:6px 8px;gap:3px}.sheet{gap:7px}}
 @page{size:A4;margin:0}
-@media print{body{background:white}header,main>.layout>.panel, .controls,.intro,.actions,.note,.status,.top,.staff-side{display:none!important}
+@media print{body{background:white}header,.layout>aside.controls,.controls,.intro,.actions,.note,.status,.top,.staff-side{display:none!important}
 main,main>.layout,.preview{display:block;width:100%;max-width:none;padding:0;margin:0}
-main>.layout>.panel#outputPanel{border:0;padding:0;margin:0}
+#outputPanel{display:block!important;border:0;padding:0;margin:0;box-shadow:none;background:white}
 .sheet{height:297mm;width:210mm;min-height:297mm;max-height:297mm;padding:13mm 16mm;margin:0;border:0;box-shadow:none;page-break-after:always;break-after:page;font-size:13pt;overflow:hidden}
 .sheet:last-child{page-break-after:auto;break-after:auto}.rubric-table{font-size:8.5pt}
 body[data-print="test"] .sheet:not(.test-paper),body[data-print="rubric"] .sheet:not(.rubric-paper),body[data-print="guide"] .sheet:not(.guide-paper){display:none!important}
