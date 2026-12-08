@@ -83,3 +83,19 @@
 @media print{body{overflow:visible!important}.app{display:block;height:auto!important}.topbar,.tabs-wrap,.teacher-modal,.ten-tool-modal,.badge,.tools,.math-tools,.noprint{display:none!important}.step{display:none!important}.step[data-step="8"]{display:block!important;overflow:visible!important}.main{overflow:visible!important;height:auto!important}.math-paper{border:0;max-width:none}}
 
 #app{height:100vh;min-height:0}.math-sheet-view{height:100%;min-height:480px}.math-sheet-view iframe{height:100%}.math-rods .math-rod{max-width:100%}@media print{#app{height:auto}.math-paper{page-break-inside:avoid}}
+
+/* Mesa manipulativa de la página 22: proporcionalidad, arrastre y uso táctil */
+.oaoa-p22-manip{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0)),repeating-linear-gradient(90deg,#efdcb8 0,#efdcb8 80px,#ead1a8 80px,#ead1a8 83px);border:3px solid #c5a577;border-radius:20px;padding:14px;min-height:320px}
+.oaoa-p22-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.oaoa-p22-top strong{display:block;font-weight:1000;margin-bottom:8px}.oaoa-p22-targets{display:flex;gap:5px;flex-wrap:wrap;max-width:365px}
+.oaoa-p22-num{border:2px solid #a68a67;background:#fff9ed;color:#17384e;font:900 1.15rem Arial;border-radius:10px;padding:8px 11px;cursor:pointer}
+.oaoa-p22-num.active{background:#dceffc;border-color:#469ac7}.oaoa-p22-prompt{font-weight:850;margin:11px 0}
+.oaoa-p22-rod{--unit:28px;display:inline-flex;align-items:center;justify-content:center;flex:none;width:calc(var(--units)*var(--unit));height:38px;border:2px solid #234b60;border-radius:6px;box-shadow:inset 0 2px #ffffff5e,0 2px 3px #00000018;font-weight:1000}
+.oaoa-p22-bench{display:flex;align-items:center;gap:7px;min-height:90px;background:#fff7e8;border:3px dashed #b49b72;border-radius:15px;padding:12px;flex-wrap:wrap}
+.oaoa-p22-tray{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:9px 0}
+.oaoa-p22-option,.oaoa-p22-picked{border:0;background:transparent;padding:3px;cursor:pointer;touch-action:manipulation;max-width:100%}
+.oaoa-p22-option:hover,.oaoa-p22-picked:hover{filter:brightness(.93)}.oaoa-p22-actions{display:flex;gap:7px;flex-wrap:wrap}
+.oaoa-p22-saved{margin-top:9px;background:#ffffffb8;border:1px solid #bc9e70;padding:10px;border-radius:10px}
+.oaoa-p22-saved strong{font-weight:1000}.oaoa-p22-pairs{padding-top:6px;font-weight:800;line-height:1.55}
+.step[data-step="8"]{overflow:auto}.pdf-panel{min-height:0}.pdf-preview canvas{width:auto!important;height:auto!important;max-height:100%}
+@media(max-width:850px){.oaoa-p22-rod{--unit:23px}.oaoa-p22-manip{padding:9px}.oaoa-p22-tray{gap:3px}.pdf-layout{height:auto;min-height:680px}.pdf-panel{min-height:610px}.pdf-preview{max-height:68vh;overflow:auto}}
