@@ -49,6 +49,10 @@ const solutions={
 };
 const dotset=n=>'<span class="dots">'+Array.from({length:n},()=>'<span></span>').join('')+'</span>';
 const blank='□';
+const rodColors={1:'#f7f4ec',2:'#d95757',3:'#9acb6a',4:'#ed9abc',5:'#edda4a',6:'#2d7b4d',7:'#202020',8:'#8b5a35',9:'#337bb4',10:'#e58d32'};
+function miniRod(n){return '<span class="exam-rod" style="--units:'+n+';--rod-color:'+rodColors[n]+'">'+n+'</span>'}
+function rodModel(total,a){return '<div class="exam-rod-model" aria-label="Modelo de regletas: '+total+' y '+a+' más su complemento"><div class="exam-rod-row"><small>Todo</small>'+miniRod(total)+'</div><div class="exam-rod-row"><small>Partes</small>'+miniRod(a)+'<span class="exam-empty-rod">?</span></div></div>'}
+
 const branch=(total,a,b)=>'<div class="tree"><div class="node">'+total+'</div><div class="fork"></div><div class="branches"><div class="node">'+a+'</div><div class="node">'+b+'</div></div></div>';
 const sacks=[[5,1,1],[2,2,1],[5,2],[5,5]];
 const money=(arr,i)=>'<div><strong>Saco '+(i+1)+'</strong><div class="sack">'+arr.map(n=>n===5?'<span class="banknote">'+n+' €</span>':'<span class="coin">'+n+' €</span>').join('')+'</div><div>Valor: ______ €</div></div>';
@@ -60,7 +64,7 @@ function taskHTML(t,shift=0){
  if(id===2)body='<div class="row">'+[3,6,9].map(n=>'<div class="math">__ &nbsp; '+n+' &nbsp; __</div>').join('')+'</div><p class="sub">Escribe «antes» y «después».</p>';
  if(id===3)body='<div class="counting">'+[4,7,9,10].map(n=>'<div>'+dotset(n)+'<div class="line"></div></div>').join('')+'</div>';
  if(id===4)body=mathgrid(['1 + 4','2 + 2','3 + 2','5 + 0'])+'<div>Explica cómo lo has sabido:</div><div class="line"></div>';
- if(id===5)body='<div class="math-grid math">'+[8,9,10].map((n,i)=>'<div>'+n+' = '+[3,5,7][i]+' + __<br>Otra pareja:<br>'+n+' = __ + __</div>').join('')+'</div>';
+ if(id===5)body=rodModel(8,3)+'<div class="math-grid math">'+[8,9,10].map((n,i)=>'<div>'+n+' = '+[3,5,7][i]+' + __<br>Otra pareja:<br>'+n+' = __ + __</div>').join('')+'</div>';
  if(id===6)body=mathgrid(['4 + 2 = __','5 + 3 = __','6 + 1 = __','3 + 3 = __','7 + 2 = __','8 + 2 = __']);
  if(id===7)body='<p class="sub">Si da 8, colorea o rodea. Si es menor, haz una cruz.</p>'+mathgrid(['3 + 5','4 + 2','1 + 7','2 + 3','4 + 4','3 + 4']);
  if(id===8)body='<div class="row" style="justify-content:space-around">'+[[5,2,'__'],[7,3,'__'],[9,5,'__'],[10,6,'__']].map(([n,a,b])=>branch(n,a,b)).join('')+'</div>';
@@ -69,10 +73,10 @@ function taskHTML(t,shift=0){
  if(id===11)body='<div class="money-grid">'+sacks.map(money).join('')+'</div>';
  if(id===12)body='<div>Los sacos __ y __ valen lo mismo.</div><div>¿Por qué?</div><div class="line"></div>';
  if(id===13)body='<div class="problem">En un estuche hay 8 lápices. Cinco son azules. <strong>¿Cuántos lápices NO son azules?</strong></div><div>Dibujo o diagrama:</div><div style="border:1px solid #aebdc6;min-height:64px;flex:1"></div><div>Operación: ______________________</div><div>Resultado: __________</div><div>Respuesta: _________________________________</div><div class="row"><span class="check"></span>He comprobado mi respuesta.</div>';
- return '<section class="task" data-task="'+id+'"><strong>'+id+'. '+heading+'</strong>'+body+'</section>'
+ return '<section class="task task-'+id+'" data-task="'+id+'"><div class="task-head"><span class="task-number">'+String(id).padStart(2,'0')+'</span><strong class="task-heading">'+heading+'</strong></div><div class="task-content">'+body+'</div></section>'
 }
-function header(title,page,total,range,seed){return '<div class="sheet-head"><div><strong>MATEMÁTICAS OAOA · 1.º DE PRIMARIA</strong><div>'+title+'</div></div><b>'+page+' / '+total+'</b></div><div class="meta">Nombre: ______________________ Fecha: __________ Grupo: _________</div><div class="small">CEIP Camino Largo · Fichas OAOA '+range+' · Versión '+seed+'</div>'}
-function paper(title,page,total,range,seed,tasks){return '<article class="sheet test-paper" data-test-page="'+page+'">'+header(title,page,total,range,seed)+tasks.map(t=>taskHTML(t,seed)).join('')+'<div class="sheet-foot"><span>Evalúo lo que he aprendido.</span><span>Página '+page+'</span></div></article>'}
+function header(title,page,total,range,seed){return '<div class="sheet-head"><div class="sheet-label">MATEMÁTICAS OAOA · 1.º PRIMARIA</div><div class="sheet-main-title">'+title+'</div><div class="sheet-page-count">HOJA '+page+' DE '+total+'</div></div><div class="meta"><span>Nombre: <span class="write-rule"></span></span><span>Fecha: <span class="write-rule short"></span></span><span>Grupo: ______</span></div><div class="sheet-stage-strip"><span>1 · OBSERVO</span><span>2 · RESUELVO</span><span>3 · COMPRUEBO</span></div>'}
+function paper(title,page,total,range,seed,tasks){return '<article class="sheet test-paper" data-test-page="'+page+'">'+header(title,page,total,range,seed)+tasks.map(t=>taskHTML(t,seed)).join('')+'<div class="sheet-foot"><span>CEIP CAMINO LARGO · FICHAS '+range+'</span><span>OAOA · '+page+' / '+total+'</span></div></article>'}
 function compress(groups,count){
  if(count===4)return groups;
  const all=groups.flat();
