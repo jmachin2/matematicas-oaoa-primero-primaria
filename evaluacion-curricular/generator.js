@@ -87,7 +87,7 @@ function getConfig(){
  const from=number($('#start').value),to=number($('#end').value),length=number($('#length').value),mode=$('#mode').value;
  if(from<1||to>41||from>to||length<1||length>4)return {error:'Elige fichas entre 1 y 41, en orden, y una extensión válida.'};
  const coverageLast={1:39,2:39,3:39,4:39,5:41,6:41,7:41,8:41,9:41,10:41,11:41,12:41,13:41};
- const candidate=baseGroups.map(group=>group.filter(t=>t.first<=to && coverageLast[t.id]>=from && (mode='global'||(mode==='numeracion'&&[1,2,3].includes(t.id))||(mode==='calculo'&&[4,5,6,7,8,9,10].includes(t.id))||(mode==='problemas'&&[11,12,13].includes(t.id)))));
+ const candidate=baseGroups.map(group=>group.filter(t=>t.first<=to && coverageLast[t.id]>=from && (mode==='global'||(mode==='numeracion'&&[1,2,3].includes(t.id))||(mode==='calculo'&&[4,5,6,7,8,9,10].includes(t.id))||(mode==='problemas'&&[11,12,13].includes(t.id)))));
  let active=candidate.flat();
  if(!active.length)return {error:'Este intervalo no contiene actividades disponibles para la modalidad seleccionada en el piloto.'};
  // No se afirma que una ficha concreta implique por sí sola el dominio de toda la estrategia.
