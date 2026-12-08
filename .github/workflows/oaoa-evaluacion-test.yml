@@ -1,0 +1,66 @@
+name: Validar generador curricular OAOA
+on:
+  push:
+    paths:
+      - ".github/workflows/oaoa-evaluacion-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: python -m pip install --quiet selenium pymupdf
+      - name: Comprobar generador y PDFs con Chrome
+        run: |
+          python -m http.server 8795 --bind 127.0.0.1 >/tmp/oaoa-http.log 2>&1 &
+          sleep 2
+          python - <<'PY'
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          import base64,fitz
+          opt=webdriver.ChromeOptions()
+          for f in ["--headless=new","--no-sandbox","--disable-dev-shm-usage","--window-size=1440,1000"]:opt.add_argument(f)
+          opt.set_capability("goog:loggingPrefs",{"browser":"ALL"})
+          w=webdriver.Chrome(options=opt)
+          try:
+            w.get("http://127.0.0.1:8795/evaluacion-curricular/")
+            WebDriverWait(w,20).until(lambda a:len(a.find_elements(By.CSS_SELECTOR,'.test-paper'))>0)
+            assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper'))==4,"El piloto debe tener 4 páginas"
+            assert len(w.find_elements(By.CSS_SELECTOR,'[data-task]'))==13,"La prueba piloto debe tener 13 tareas"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.rubric-paper'))==2,"Falta alguna página de rúbrica"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.guide-paper'))==2,"Falta alguna página de guía"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.rubric-paper tbody tr'))>=10,"La rúbrica no contiene suficientes criterios"
+            assert w.find_element(By.ID,"status").text.startswith("Prueba v1"),"Generador no inicializado"
+            for part,expected in [('test',4),('rubric',2),('guide',2)]:
+              w.find_element(By.CSS_SELECTOR,'[data-view="'+part+'"]').click()
+              visible=w.execute_script("return [...document.querySelectorAll('.sheet')].filter(e=>getComputedStyle(e).display!=='none').length")
+              assert visible==expected,(part,"preview",visible)
+              options={'printBackground':True,'paperWidth':8.26772,'paperHeight':11.6929,'marginTop':0,'marginBottom':0,'marginLeft':0,'marginRight':0,'preferCSSPageSize':True}
+              pdf=w.execute_cdp_cmd('Page.printToPDF',options)
+              doc=fitz.open(stream=base64.b64decode(pdf['data']),filetype="pdf")
+              assert len(doc)==expected,(part,"printed pages",len(doc))
+              for idx,p in enumerate(doc):
+                t=p.get_text()
+                assert len(t.strip())>70,(part,idx,"empty paper")
+                if part=='rubric' and idx==0:assert '1.1' in t and '6.2' in t,(part,'criteria missing')
+              print(part,expected,"pages: OK")
+            w.find_element(By.ID,'length').find_element(By.CSS_SELECTOR,'option[value="2"]').click()
+            w.find_element(By.ID,'generate').click()
+            assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper'))==2,"Configurable extension failed"
+            w.find_element(By.ID,'another').click()
+            assert "v2" in w.find_element(By.ID,'status').text,"Version change failed"
+            w.find_element(By.ID,'end').clear();w.find_element(By.ID,'end').send_keys("10")
+            w.find_element(By.ID,'generate').click()
+            assert "Prueba v2" in w.find_element(By.ID,'status').text or "No hay" in w.find_element(By.ID,'status').text
+            errors=[x['message'] for x in w.get_log('browser') if x['level']=='SEVERE' and 'favicon' not in x['message']]
+            assert not errors,errors[:3]
+            print("GENERATOR AUDIT PASSED")
+          finally:w.quit()
+          PY
