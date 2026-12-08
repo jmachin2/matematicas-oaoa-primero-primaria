@@ -56,3 +56,14 @@ Para dar el bloque por cerrado, comprobar en pantalla digital táctil:
 - Paso 8: cinco tipos, ampliación/refuerzo/tarea/TEA/pictogramas, cambio real de contenido y descarga PDF legible de una página A4.
 - Paso 7: navegar por el PDF con el modo **Navegar** y, alternativamente, activar el lápiz sin perder la capacidad de volver al visor.
 - Navegación desde `fichas/` y retorno al menú.
+
+## Actualización final · Visor individual y comprobación con Chrome real (8/12/2026)
+
+- Se ha sustituido por completo el iframe de Drive del paso 7 en páginas 40–51. Cada página muestra `assets/paginas-originales/pagina-N.webp` y enlaza su `pagina-N.pdf`, ambos individuales y correspondientes al número N.
+- Los 12 PDF individuales fueron extraídos del PDF original de 208 páginas; cada uno tiene exactamente **1 página A4**. Se publicaron también las 12 imágenes WebP originales (24 recursos comprobados).
+- Se repararon la comprobación de la pestaña Problema, los controles para respuestas correctas e incorrectas, los botones de reinicio y la comprobación de clasificación de sumas de la página 43.
+- Se ejecutó GitHub Actions en un navegador Chrome real con Selenium. Ejecución: https://github.com/jmachin2/matematicas-oaoa-primero-primaria/actions/runs/48179662489 . **Resultado: completada satisfactoriamente, 12/12 páginas.**
+- La auditoría Chrome incluyó ocho pasos, selección y guardado de regletas, cálculo y clasificación, solución correcta de Problema, reinicio, carga de la imagen individual, enlace a su PDF específico y las cinco modalidades de imprimibles.
+- El paso 7 ya no depende de la navegación dentro del PDF de 208 páginas de Drive. La página de auditoría `auditoria-40-51/` se actualizó para verificar la imagen y el PDF individuales.
+
+**Límite:** las pruebas de Chrome se han ejecutado en el sitio servido localmente desde la versión vigente del repositorio. La prueba táctil física en la PDI del centro y la propagación de la caché de GitHub Pages no forman parte de estas comprobaciones automáticas.
