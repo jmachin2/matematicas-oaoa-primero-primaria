@@ -36,6 +36,10 @@ jobs:
             assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==2
             assert w.find_element(By.ID,"soundBtn").get_attribute("aria-pressed")=="true","Audio debe iniciarse activado para gestos del usuario"
             assert len(w.find_elements(By.CSS_SELECTOR,'.game-light'))==2,"Faltan luces de progreso"
+            assert w.find_elements(By.CSS_SELECTOR,'#beeBanner .hive-mascot'),"No se ve la mascota original"
+            assert "detective" in w.find_element(By.ID,"beeSpeech").text.lower() or "colmena" in w.find_element(By.ID,"beeSpeech").text.lower()
+            assert w.find_element(By.ID,"honeyPoints").text.strip().endswith("0"),"El marcador empieza en cero"
+
             assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="0"
             assert "linear-gradient" in w.execute_script("return getComputedStyle(document.querySelector('.cover')).backgroundImage"),"Tapa sin estética de juego"
             assert w.execute_script("""
@@ -65,12 +69,17 @@ jobs:
             assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==1
             assert '1 / 2' in w.find_element(By.ID,'progress').text
             assert len(w.find_elements(By.CSS_SELECTOR,'.game-light.lit'))==1
+            assert "10" in w.find_element(By.ID,"honeyPoints").text,"No suma miel al acertar"
+
             assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="50"
 
             w.find_element(By.CSS_SELECTOR,'[data-cover="0-0"]').click()
             w.find_element(By.CSS_SELECTOR,'[data-answer="7"]').click()
             assert '2 / 2' in w.find_element(By.ID,'progress').text
             assert 'Misión completada' in w.find_element(By.ID,'feedback').text
+            assert "20" in w.find_element(By.ID,"honeyPoints").text,"No suma miel al completar"
+            assert "won" in w.find_element(By.CSS_SELECTOR,'.board').get_attribute('class'),"Falta celebración final en tablero"
+
             assert w.find_element(By.ID,"missionToast").get_attribute("class")=="show"
             assert len(w.find_elements(By.CSS_SELECTOR,'.game-light.lit'))==2
             assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="100"
