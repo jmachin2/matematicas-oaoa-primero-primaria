@@ -10,9 +10,9 @@ check('Ayuda docente y sonido',!!d.querySelector('#teacherBtn')&&!!d.querySelect
 check('Cinco tipos de imprimibles',d.querySelectorAll('[data-rich-type]').length===5);
 check('Vista previa A4',!!d.querySelector('#richPdfPreview canvas')&&!!d.querySelector('#richDownload')&&!!d.querySelector('#richRegen'));
 check('Editor de la página correcta',d.querySelector('#richPrintHost a[href*="editor-imprimibles"]')?.getAttribute('href')?.includes('pagina='+p));
-check('Visor original y anotaciones',!!d.querySelector('#mathSheet iframe')&&!!d.querySelector('#annot')&&!!d.querySelector('[data-tool="navigate"]'));
+check('Imagen única y anotaciones',!!d.querySelector('#originalPageImage')&&!!d.querySelector('#annot')&&!!d.querySelector('[data-tool="navigate"]'));
 check('Problema: operación, respuesta y corrección',!!d.querySelector('#bookCheck')&&!!d.querySelector('#bookReset')&&!!d.querySelector('#bookOperation')&&!!d.querySelector('#bookAnswer')&&d.querySelectorAll('[data-problem-answer]').length===3);
-check('Ficha: dos visores y acceso al PDF',!!d.querySelector('#originalFrame')&&!!d.querySelector('#previewMode')&&!!d.querySelector('#nativeMode')&&!!d.querySelector('a[href*="drive.google.com/file/"]'));
+check('PDF individual de la página correcta',d.querySelector('#originalPageImage')?.getAttribute('src')?.endsWith('pagina-'+p+'.webp')&&d.querySelector('a[download^="OAOA_pagina_"]')?.getAttribute('href')?.endsWith('pagina-'+p+'.pdf'));check('Imagen de la hoja cargada',d.querySelector('#originalPageImage')?.naturalWidth>300);
 
 check('Sin pantalla de carga permanente',!!d.querySelector('#app header')&&!d.querySelector('#app')?.textContent?.startsWith('Cargando la ficha'));
 return checks}
