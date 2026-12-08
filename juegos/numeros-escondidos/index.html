@@ -56,14 +56,96 @@ main{width:min(1500px,100%);margin:0 auto;padding:12px;display:grid;grid-templat
 @media(max-width:980px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.panel:last-child{grid-column:span 2}.board{padding:10px}.math-row{min-height:81px}}
 @media(max-width:650px){header{padding:7px 10px}.board-top{gap:7px}.board-title{font-size:24px}.target{padding:5px;gap:5px}.target-number{min-width:55px;height:55px;font-size:38px}.target b{font-size:11px}.digit-box{width:80px;height:67px;font-size:46px}.math-row{min-height:78px;padding:6px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.cover{font-size:46px}.plus{font-size:33px}.sidebar{grid-template-columns:1fr}.panel:last-child{grid-column:span 1}}
 @media print{header,.sidebar,.board-bottom,.board-sub,#srUpdates{display:none!important}body{background:white}main{display:block;width:100%;padding:0}.board{box-shadow:none;border:0;border-radius:0;padding:0}.board-top{padding:0 0 15mm}.board-title{font-size:26pt}.target-number{min-width:24mm;height:24mm}.equations{gap:4mm}.math-row{height:25mm;min-height:25mm}.digit-box{height:19mm;width:27mm}.cover{box-shadow:none}@page{size:A4 landscape;margin:12mm}}
+
+/* EDICIÓN ARCADE: un juego luminoso, limpio y táctil; imprime igual que antes. */
+:root{--ink:#172e46;--blue:#276cce;--line:#d6e5f1;--bg:#101e3b;--game-cyan:#36c8ef;--game-gold:#ffc453;--game-purple:#8763ef}
+html,body{background:radial-gradient(ellipse at 9% 12%,#273f79 0,transparent 39%),radial-gradient(ellipse at 91% 76%,#273578 0,transparent 42%),#101e3b;color:#1b3650}
+header{background:#121f3e;border-bottom:1px solid #3c5990;color:#fff;padding:11px 20px;box-shadow:0 6px 24px #020a1e35}
+.brand-icon{border:2px solid #61d5f7;background:linear-gradient(145deg,#244484,#142548);box-shadow:0 0 18px #3cd5ff50;color:white}
+.brand h1{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em}.brand small{color:#bbd7f0}
+header .btn{border-color:#49659b;background:#22365f;color:#f2f8ff}header .btn:hover{background:#34548a}header .btn[aria-pressed=true]{border-color:#4fe4bd;background:#164c58;color:#fff}
+main{width:min(1550px,100%);grid-template-columns:minmax(0,1.52fr) minmax(330px,.58fr);gap:17px;padding:18px}
+.board{position:relative;background:linear-gradient(#fff,#f8fcff);border:4px solid #dfeefa;border-radius:26px;padding:21px 22px;box-shadow:0 0 0 3px #4bd4ff4a,0 17px 45px #0610266b;isolation:isolate}
+.board:before{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #cfe1f2;border-radius:19px}
+.board-top{padding:10px 12px 18px;border-bottom:0;align-items:center}
+.board-title{color:#192f4e;font-size:clamp(28px,3vw,43px);letter-spacing:-.05em}
+.board-sub{font-size:clamp(13px,1.05vw,16px);color:#4d6784;margin-top:8px}
+.target{border:3px solid #f0bf50;background:linear-gradient(135deg,#fff8dc,#fff1ad);box-shadow:0 4px 0 #e8ba5c55;border-radius:19px;padding:9px 13px}
+.target b{color:#80571a;font-size:12px;letter-spacing:1px}
+.target-number{border:4px solid #e6a530;color:#a36608;border-radius:15px;box-shadow:0 0 0 5px #fff8df;background:#fff;min-width:80px;height:80px}
+.game-lights{display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 8px 13px}
+.game-light{width:15px;height:15px;border-radius:50%;border:2px solid #b5c8da;background:#d7e3ed;box-shadow:inset 0 1px 3px #4b6c8a4d;transition:background .3s,box-shadow .3s,transform .3s}
+.game-light.lit{background:#48dabc;border-color:#27b89a;box-shadow:0 0 10px #24d6b1a6,0 0 19px #24d6b15c;transform:scale(1.13)}
+.game-light.current{background:#ffd264;border-color:#d29c28;box-shadow:0 0 10px #f4bf52a6}
+.equations{gap:10px;margin-top:0}
+.math-row{background:#fff;border:2px solid #cbdce8;min-height:91px;border-radius:17px;padding:8px 20px;box-shadow:0 3px 0 #d9e7f2;transition:background .2s,border-color .2s,box-shadow .2s}
+.math-row:hover{border-color:#8fbfdb}
+.math-row.active{border:3px solid #43b9e8;background:#edfaff;box-shadow:0 0 0 3px #74d8fa44,0 0 26px #23b6ef43}
+.math-row.solved{background:#f0fff8;border:2px solid #4ac39c;box-shadow:0 0 0 2px #4fdeb044,0 3px 0 #a6e2ce}
+.math-row.just-solved{animation:row-spark .72s ease-out both}
+.digit-box{border:3px solid #365f86;border-radius:15px;box-shadow:0 3px 0 #bed1dd;background:#fff;font-size:52px;color:#183958}
+.math-row.solved .digit-box{border-color:#57bfa1}
+.plus{color:#7995b3;font-size:41px}
+.cover{border:3px solid #7154d7;border-radius:16px;background:linear-gradient(150deg,#977cf2,#6d52dd);color:#fff;font-size:52px;box-shadow:0 5px 0 #4932ab,0 5px 20px #7756d350;transform:translateY(-2px);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.cover:hover{background:linear-gradient(150deg,#b09bff,#7a59e7);transform:translateY(-5px) scale(1.04);box-shadow:0 8px 0 #4932ab,0 10px 26px #7756d380}
+.cover:active{transform:translateY(2px);box-shadow:0 1px 0 #4932ab}
+.cover.is-active{background:linear-gradient(150deg,#ffdf81,#f1b94c);border-color:#be8b22;color:#654710;box-shadow:0 4px 0 #c18d26,0 0 21px #ffc64ba6;animation:active-glow 1.7s ease-in-out infinite}
+.row-status{color:#1cae86;font-size:26px;right:13px;top:11px;text-shadow:0 0 10px #6de7c580}
+.board-bottom{padding:15px 10px 2px;margin-top:9px}
+.counter{border-color:#b9daef;background:#edf7ff;color:#215c9e;font-size:14px;padding:9px 13px;border-radius:12px}
+.banner{color:#627c96}
+.progress-track{height:12px;max-width:65%;min-width:140px;flex:1;background:#e6eef7;border:1px solid #c5d6e6;border-radius:99px;overflow:hidden}
+.progress-fill{width:0;height:100%;background:linear-gradient(90deg,#2cbed3,#47dbab);border-radius:99px;transition:width .48s ease;box-shadow:0 0 10px #3fdbbe}
+.sidebar{gap:14px}
+.panel{border:2px solid #dce8f4;border-radius:22px;box-shadow:0 12px 27px #0510283b;padding:17px}
+.panel h2{color:#1c3e61;font-size:19px}
+.panel .btn{min-height:46px;border-radius:12px}
+.btn.primary{background:#276fdb;border-color:#276fdb;box-shadow:0 3px 0 #12469a;color:white}
+.btn.primary:hover{background:#3683eb}
+.btn.soft{background:#f1eafd;border-color:#c5a9ee}
+.btn.green{background:#dbf8ed;border-color:#74d6aa}
+.target-select{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.target-select button{border:2px solid #b9cee4;border-radius:13px;background:#f6f9ff;color:#2a537d;min-width:0;min-height:56px;font-weight:1000;font-size:28px;box-shadow:0 3px 0 #d6e3f0}
+.target-select button:hover{border-color:#5b9cde;background:#eaf3ff}
+.target-select button.selected{border-color:#2a77e6;background:#357dea;color:white;box-shadow:0 3px 0 #134fa4,0 0 17px #408df36e}
+.status{background:#f3f8ff;border-color:#c1d9ee;border-radius:14px;min-height:88px;padding:15px;font-size:16px}
+.status.success{background:#ecfff5;border-color:#70cea8;color:#14694f;box-shadow:0 0 15px #8be8bd52}
+.status.error{background:#fff5ee;border-color:#e4a28a;color:#8e4937}
+.answers{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.answers button{border:2px solid #b1cce8;box-shadow:0 3px 0 #c9d9eb;border-radius:14px;min-height:62px;background:#fff;color:#24527e;font-size:29px;transition:transform .12s,background .12s}
+.answers button:hover{transform:translateY(-2px);border-color:#569ee4;background:#eaf6ff}
+.answers button:active{transform:translateY(1px)}
+.answers button.correct{background:#e2fff0}
+.answers button.wrong{background:#ffe5dd;animation:soft-shake .29s ease-in-out}
+.secret{border-color:#ddbb78;background:#fff8df}
+.rod-pair{background:#f4faff;padding:12px;border-radius:12px}
+.instructions ol{margin-bottom:3px}
+#gameEffects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:90}
+.fx-star{position:absolute;top:var(--y);left:var(--x);font-size:var(--size);color:var(--color);text-shadow:0 0 11px #fff,0 0 18px var(--color);animation:star-fly 1s ease-out forwards;transform:translate(-50%,-50%)}
+#missionToast{position:fixed;z-index:80;pointer-events:none;top:16%;left:50%;transform:translate(-50%,-25px) scale(.8);padding:19px 35px;border:3px solid #ffe6a4;border-radius:22px;background:linear-gradient(135deg,#263d83,#5442a6);color:#fff;font-size:clamp(23px,3vw,42px);font-weight:1000;line-height:1.35;text-align:center;box-shadow:0 0 30px #fcd5718c,0 15px 50px #01071999;opacity:0}
+#missionToast.show{animation:toast-pop 2.4s ease both}
+.light-flash{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0}
+.light-flash.ok{background:radial-gradient(circle,#63f5c633,transparent 55%);animation:light-wash .7s ease-out}
+.light-flash.bad{background:radial-gradient(circle,#f0a78b25,transparent 65%);animation:light-wash .5s ease-out}
+@keyframes star-fly{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(1.1)}}
+@keyframes light-wash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes toast-pop{0%{opacity:0;transform:translate(-50%,-22px) scale(.78)}12%,72%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-12px) scale(.98)}}
+@keyframes row-spark{0%{box-shadow:0 0 0 4px #5fe0b944,0 0 40px #4be7afaa;transform:scale(1.025)}100%{transform:scale(1);box-shadow:0 0 0 2px #4fdeb044}}
+@keyframes active-glow{50%{box-shadow:0 4px 0 #c18d26,0 0 31px #ffc64be0}}
+@keyframes soft-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@media(min-width:1200px){.math-row{min-height:99px}.digit-box{height:81px}}
+@media(max-width:980px){main{grid-template-columns:1fr;padding:12px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){header{padding:10px 12px}.brand-icon{width:44px;height:44px}.brand h1{font-size:21px}.links{width:100%;justify-content:space-between}.links .btn{font-size:13px;padding:7px}.board{padding:10px;border-radius:19px}.board-top{padding:6px 5px 13px}.target-number{min-width:59px;height:59px;font-size:36px}.board-title{font-size:25px}.game-lights{gap:11px}.game-light{width:12px;height:12px}.math-row{min-height:78px;padding:6px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.digit-box{width:80px;height:63px;font-size:43px}.cover{font-size:44px}.plus{font-size:31px}.sidebar{grid-template-columns:1fr}.board-bottom{gap:7px}.progress-track{order:3;max-width:100%;width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}.cover.is-active{animation:none}}
+@media print{html,body{background:white!important}.board{background:white;border:0;box-shadow:none}.board:before,.game-lights,#gameEffects,#missionToast,.light-flash,.progress-track{display:none!important}.math-row,.math-row.solved{background:white;box-shadow:none;border:2px solid black}.cover{background:white!important;color:black!important;box-shadow:none;border:3px solid black}.digit-box{box-shadow:none;border:3px solid black}.target-number{box-shadow:none}}
 </style></head>
 <body><div class="app">
 <header><div class="brand"><div class="brand-icon" aria-hidden="true">🔎</div><div><h1>Los números escondidos</h1><small>Matemáticas OAOA · 1.º de Primaria · CEIP Camino Largo</small></div></div><div class="links"><a class="btn" href="../">← Juegos</a><button type="button" class="btn" id="soundBtn" aria-pressed="false">🔇 Sonido</button><button type="button" class="btn" id="fullBtn">⛶ Pantalla completa</button></div></header>
-<main><section class="board" aria-label="Tablero del juego"><div class="board-top"><div><h2 class="board-title">🔎 Los números escondidos</h2><p class="board-sub">¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?</p></div><div class="target"><b>NÚMERO<br>OBJETIVO</b><div id="targetNumber" class="target-number">8</div></div></div><div id="equations" class="equations" aria-label="Cinco parejas que forman el número objetivo"></div><div class="board-bottom"><div id="progress" class="counter">Descubiertos: 0 / 2</div><div id="roundHint" class="banner">Observa las dos partes. Busca la que falta.</div></div></section>
+<main><section class="board" aria-label="Tablero del juego"><div class="board-top"><div><h2 class="board-title">🔎 Los números escondidos</h2><p class="board-sub">¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?</p></div><div class="target"><b>NÚMERO<br>OBJETIVO</b><div id="targetNumber" class="target-number">8</div></div></div><div id="gameLights" class="game-lights" aria-label="Luces de progreso"></div><div id="equations" class="equations" aria-label="Cinco parejas que forman el número objetivo"></div><div class="board-bottom"><div id="progress" class="counter">Descubiertos: 0 / 2</div><div class="progress-track" role="progressbar" aria-label="Progreso de la misión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><div id="roundHint" class="banner">Observa las dos partes. Busca la que falta.</div></div></section>
 <aside class="sidebar"><section class="panel"><h2>🎯 Elige el número objetivo</h2><div class="target-select" id="targetButtons"><button data-target="7" type="button">7</button><button data-target="8" type="button" class="selected">8</button><button data-target="9" type="button">9</button><button data-target="10" type="button">10</button></div><div class="actions" style="margin-top:11px"><button type="button" class="btn primary" id="newRound">🎲 Nueva ronda</button><button type="button" class="btn" id="resetRound">↻ Reiniciar</button></div><div class="settings" style="margin-top:11px"><label for="coverCount">Tapas:</label><select id="coverCount"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><label class="toggle"><input id="randomTarget" type="checkbox"> Objetivo aleatorio</label></div></section>
 <section class="panel"><h2>🕵️ Descubre y comprueba</h2><div id="feedback" class="status" role="status" aria-live="polite">Pulsa una tapa con «?» para comenzar.</div><div id="answers" class="answers" aria-label="Opciones de respuesta"></div><div class="actions"><button type="button" class="btn soft" id="hintBtn">💡 Pista</button><button type="button" class="btn" id="rodBtn">🧱 Regletas</button><button type="button" class="btn green" id="revealBtn">👁 Destapar</button></div><div id="clue" class="secret hidden"></div><div id="rodHelp" class="hidden"></div><p class="foot-note">Primero di tu respuesta en voz alta. Después toca el número para comprobarla. El docente también puede destapar directamente.</p></section>
 <section class="panel"><h2>👩‍🏫 Modo docente</h2><p class="instructions">Pregunta guía: «¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?»</p><div class="actions"><button type="button" class="btn" id="teacherBtn" aria-expanded="false">⚙ Ajustes docentes</button><button type="button" class="btn" id="printBoard">🖨 Tablero A4</button><button type="button" class="btn" id="printCovers">✂ Tapas A4</button></div><div class="teacher-advanced" id="teacherAdvanced" hidden><label class="toggle"><input type="checkbox" id="teacherReveal"> Permitir destapar sin responder</label><label class="toggle"><input type="checkbox" id="showAnswers"> Mostrar todos los números (preparación)</label><label class="toggle"><input type="checkbox" id="allowZero"> Incluir el 0 en las parejas cuando corresponda</label><p class="foot-note">Las cinco filas se generan con sumas correctas. Se evita ocultar simultáneamente ambas partes de una pareja.</p></div><div class="instructions"><ol><li>Elige 7, 8, 9 o 10 y una o varias tapas.</li><li>Un niño explica cómo encuentra la parte escondida.</li><li>Selecciona la respuesta o usa «Destapar».</li><li>Resuelve todas las tapas y cambia de ronda.</li></ol></div><div class="foot-note">Acierto y explicación son evidencias distintas: el docente escucha y observa la estrategia usada.</div></section></aside>
-</main><div id="srUpdates" aria-live="polite"></div></div>
+</main><div id="srUpdates" aria-live="polite"></div><div id="gameEffects" aria-hidden="true"></div><div id="missionToast" aria-hidden="true">🏆 ¡MISIÓN COMPLETADA!<div style="font-size:.52em;font-weight:700">¡Eres un detective matemático!</div></div><div id="lightFlash" class="light-flash" aria-hidden="true"></div></div>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
