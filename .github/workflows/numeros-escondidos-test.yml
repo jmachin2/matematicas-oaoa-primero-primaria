@@ -1,0 +1,96 @@
+name: Comprobar Los números escondidos en Chrome
+on:
+  push:
+    paths:
+      - ".github/workflows/numeros-escondidos-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Selenium
+        run: python -m pip install -q selenium
+      - name: Ejecutar prueba real del juego
+        run: |
+          python -m http.server 8795 --bind 127.0.0.1 >/tmp/game-http.log 2>&1 &
+          sleep 2
+          python - <<'PY'
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          options=webdriver.ChromeOptions()
+          for f in ["--headless=new","--no-sandbox","--disable-dev-shm-usage","--window-size=1440,1000"]:options.add_argument(f)
+          options.set_capability("goog:loggingPrefs",{"browser":"ALL"})
+          w=webdriver.Chrome(options=options)
+          try:
+            w.get("http://127.0.0.1:8795/juegos/numeros-escondidos/")
+            WebDriverWait(w,12).until(lambda a:len(a.find_elements(By.CSS_SELECTOR,'.math-row'))==5)
+            assert w.find_element(By.ID,'targetNumber').text=='8'
+            assert len(w.find_elements(By.CSS_SELECTOR,'.math-row'))==5
+            assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==2
+            assert w.execute_script("""
+              return [...document.querySelectorAll('.math-row')].every(row=>{
+                const a=Number(row.querySelectorAll('.digit-box span')[0].textContent);
+                const b=Number(row.querySelectorAll('.digit-box span')[1].textContent);
+                return a+b===8
+              })
+            """),"No todas las parejas suman 8"
+            assert w.execute_script("""
+              const row=document.querySelectorAll('.math-row')[3];
+              return [...row.querySelectorAll('.digit-box span')].map(e=>Number(e.textContent)).join(',')==='4,4'
+            """),"Debe incluir la pareja doble 4+4"
+            assert w.find_elements(By.CSS_SELECTOR,'[data-cover="0-0"]'),"Debe tapar el 7"
+            assert w.find_elements(By.CSS_SELECTOR,'[data-cover="3-1"]'),"Debe tapar un 4"
+            w.find_element(By.CSS_SELECTOR,'[data-cover="3-1"]').click()
+            w.find_element(By.ID,"hintBtn").click()
+            assert 'doble' in w.find_element(By.ID,"clue").text.lower(), "Pista de doble no funciona"
+            w.find_element(By.ID,'rodBtn').click()
+            assert len(w.find_elements(By.CSS_SELECTOR,'#rodHelp .rod'))>=2
+            bad=w.find_element(By.CSS_SELECTOR,'[data-answer="3"]')
+            bad.click()
+            assert "no completa" in w.find_element(By.ID,'feedback').text
+            assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==2,"Error no debe levantar tapa"
+            good=w.find_element(By.CSS_SELECTOR,'[data-answer="4"]')
+            good.click()
+            assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==1
+            assert '1 / 2' in w.find_element(By.ID,'progress').text
+            w.find_element(By.CSS_SELECTOR,'[data-cover="0-0"]').click()
+            w.find_element(By.CSS_SELECTOR,'[data-answer="7"]').click()
+            assert '2 / 2' in w.find_element(By.ID,'progress').text
+            assert 'Misión completada' in w.find_element(By.ID,'feedback').text
+            print("Ronda 8 y pareja doble 4+4: OK")
+            for number in [7,8,9,10]:
+              w.find_element(By.CSS_SELECTOR,f'[data-target="{number}"]').click()
+              assert w.find_element(By.ID,'targetNumber').text==str(number)
+              assert len(w.find_elements(By.CSS_SELECTOR,'.math-row'))==5
+              assert w.execute_script("""
+                const target=Number(document.querySelector('#targetNumber').textContent);
+                return [...document.querySelectorAll('.math-row')].every(row=>{
+                  const a=Number(row.querySelectorAll('.digit-box span')[0].textContent);
+                  const b=Number(row.querySelectorAll('.digit-box span')[1].textContent);
+                  return a+b===target;
+                })
+              """),('Total matemático incorrecto',number)
+              print('Ronda',number,'OK')
+            for n in range(1,6):
+              w.find_element(By.ID,'coverCount').find_element(By.CSS_SELECTOR,f'option[value="{n}"]').click()
+              assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==n,('Tapas',n)
+            w.find_element(By.ID,'teacherBtn').click()
+            assert w.find_element(By.ID,'teacherAdvanced').is_displayed()
+            w.find_element(By.CSS_SELECTOR,'#teacherReveal').click()
+            w.find_element(By.CSS_SELECTOR,'.cover').click()
+            w.find_element(By.ID,'revealBtn').click()
+            assert 'Descubierto' in w.find_element(By.ID,'feedback').text
+            assert w.find_element(By.ID,'printBoard').is_enabled()
+            assert w.find_element(By.ID,'printCovers').is_enabled()
+            errors=[e['message'] for e in w.get_log('browser') if e['level']=='SEVERE' and 'favicon' not in e['message']]
+            assert not errors,errors[:5]
+            print('JUEGO COMPLETO: PRUEBA DE CHROME SUPERADA')
+          finally:w.quit()
+          PY
