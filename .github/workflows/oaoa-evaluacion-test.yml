@@ -34,6 +34,16 @@ jobs:
             WebDriverWait(w,20).until(lambda a:len(a.find_elements(By.CSS_SELECTOR,'.test-paper'))>0)
             assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper'))==4,"El piloto debe tener 4 páginas"
             assert len(w.find_elements(By.CSS_SELECTOR,'[data-task]'))==13,"La prueba piloto debe tener 13 tareas"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper .task-head'))==13,"Falta cabecera visual de actividad"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.test-paper .sheet-stage-strip'))==4,"Faltan bloques de pasos"
+            assert w.find_elements(By.CSS_SELECTOR,'.test-paper .exam-rod'),"Faltan modelos visuales de regletas"
+            # La maquetación de Tarea / Ampliación debe conservar los ejercicios dentro del A4.
+            overflow=w.execute_script("""
+              return [...document.querySelectorAll('.test-paper')].flatMap((page,i)=>
+                [...page.querySelectorAll('.task')].filter(el=>el.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom-13).map(el=>[i+1,el.dataset.task]))
+            """)
+            assert not overflow,("Actividades fuera del A4",overflow)
+
             assert len(w.find_elements(By.CSS_SELECTOR,'.rubric-paper'))==2,"Falta alguna página de rúbrica"
             assert len(w.find_elements(By.CSS_SELECTOR,'.guide-paper'))==2,"Falta alguna página de guía"
             assert len(w.find_elements(By.CSS_SELECTOR,'.rubric-paper tbody tr'))>=10,"La rúbrica no contiene suficientes criterios"
