@@ -99,3 +99,5 @@
 .oaoa-p22-saved strong{font-weight:1000}.oaoa-p22-pairs{padding-top:6px;font-weight:800;line-height:1.55}
 .step[data-step="8"]{overflow:auto}.pdf-panel{min-height:0}.pdf-preview canvas{width:auto!important;height:auto!important;max-height:100%}
 @media(max-width:850px){.oaoa-p22-rod{--unit:23px}.oaoa-p22-manip{padding:9px}.oaoa-p22-tray{gap:3px}.pdf-layout{height:auto;min-height:680px}.pdf-panel{min-height:610px}.pdf-preview{max-height:68vh;overflow:auto}}
+
+#richPrintHost{height:calc(100% - 40px);min-height:0;display:flex;flex-direction:column;gap:8px}#richPrintHost .pdf-layout{flex:1;min-height:0;height:auto}#richPrintHost .pdf-preview{max-height:100%}#richPrintHost .pdf-panel{overflow:hidden}@media(max-width:920px){#richPrintHost{height:auto;min-height:0}#richPrintHost .pdf-layout{min-height:620px}#richPrintHost .pdf-preview{min-height:300px;max-height:65vh}}
