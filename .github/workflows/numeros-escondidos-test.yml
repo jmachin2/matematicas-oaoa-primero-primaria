@@ -34,6 +34,10 @@ jobs:
             assert w.find_element(By.ID,'targetNumber').text=='8'
             assert len(w.find_elements(By.CSS_SELECTOR,'.math-row'))==5
             assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==2
+            assert w.find_element(By.ID,"soundBtn").get_attribute("aria-pressed")=="true","Audio debe iniciarse activado para gestos del usuario"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.game-light'))==2,"Faltan luces de progreso"
+            assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="0"
+            assert "linear-gradient" in w.execute_script("return getComputedStyle(document.querySelector('.cover')).backgroundImage"),"Tapa sin estética de juego"
             assert w.execute_script("""
               return [...document.querySelectorAll('.math-row')].every(row=>{
                 const a=Number(row.querySelectorAll('.digit-box > span')[0].textContent);
@@ -60,10 +64,17 @@ jobs:
             good.click()
             assert len(w.find_elements(By.CSS_SELECTOR,'.cover'))==1
             assert '1 / 2' in w.find_element(By.ID,'progress').text
+            assert len(w.find_elements(By.CSS_SELECTOR,'.game-light.lit'))==1
+            assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="50"
+
             w.find_element(By.CSS_SELECTOR,'[data-cover="0-0"]').click()
             w.find_element(By.CSS_SELECTOR,'[data-answer="7"]').click()
             assert '2 / 2' in w.find_element(By.ID,'progress').text
             assert 'Misión completada' in w.find_element(By.ID,'feedback').text
+            assert w.find_element(By.ID,"missionToast").get_attribute("class")=="show"
+            assert len(w.find_elements(By.CSS_SELECTOR,'.game-light.lit'))==2
+            assert w.find_element(By.ID,"progressTrack").get_attribute("aria-valuenow")=="100"
+
             print("Ronda 8 y pareja doble 4+4: OK")
             for number in [7,8,9,10]:
               w.find_element(By.CSS_SELECTOR,f'[data-target="{number}"]').click()
@@ -89,6 +100,11 @@ jobs:
             assert 'Descubierto' in w.find_element(By.ID,'feedback').text
             assert w.find_element(By.ID,'printBoard').is_enabled()
             assert w.find_element(By.ID,'printCovers').is_enabled()
+            w.find_element(By.ID,"soundBtn").click()
+            assert w.find_element(By.ID,"soundBtn").get_attribute("aria-pressed")=="false","Silencio no disponible"
+            w.find_element(By.ID,"soundBtn").click()
+            assert w.find_element(By.ID,"soundBtn").get_attribute("aria-pressed")=="true","Reactivación audio no disponible"
+
             errors=[e['message'] for e in w.get_log('browser') if e['level']=='SEVERE' and 'favicon' not in e['message']]
             assert not errors,errors[:5]
             print('JUEGO COMPLETO: PRUEBA DE CHROME SUPERADA')
