@@ -49,7 +49,78 @@ main,main>.layout,.preview{display:block;width:100%;max-width:none;padding:0;mar
 body[data-print="test"] .sheet:not(.test-paper),body[data-print="rubric"] .sheet:not(.rubric-paper),body[data-print="guide"] .sheet:not(.guide-paper){display:none!important}
 body[data-print="rubric"] .rubric-paper{font-size:10pt}body[data-print="guide"] .guide-paper{font-size:10pt}
 }
-</style></head>
+</style>
+<style id="oaoa-print-editorial-v2">
+/* Sistema visual común con Tarea y Ampliación: papel A4, bloques amplios, tipografía legible y modelos OAOA. */
+.test-paper{--paper-ink:#233d4d;--paper-soft:#f7fbfd;--paper-accent:#7fa9bf;--paper-line:#bacfda;color:var(--paper-ink);padding:4.7% 6.1%;gap:9px;background:#fff}
+.test-paper .sheet-head{flex:unset;display:grid;grid-template-columns:1fr auto;grid-template-areas:"label count" "title title";row-gap:5px;align-items:center;padding:0 0 12px;border-bottom:3px solid #6f9cb4;position:relative}
+.test-paper .sheet-head:before{content:"";position:absolute;top:-9px;left:-9px;width:7px;height:53px;border-radius:4px;background:#6c9eb6}
+.test-paper .sheet-label{grid-area:label;font-size:.85em;letter-spacing:1.2px;font-weight:900;color:#496b7d}
+.test-paper .sheet-main-title{grid-area:title;font-size:1.55em;line-height:1.2;font-weight:900;color:#17384e}
+.test-paper .sheet-page-count{grid-area:count;justify-self:end;padding:6px 10px;border:2px solid #a1c0d0;border-radius:8px;font-size:.75em;font-weight:900;white-space:nowrap;background:#f3f9fc}
+.test-paper .meta{flex:unset;gap:14px;justify-content:space-between;font-size:.88em;font-weight:750;margin:0;padding:7px 0}
+.test-paper .meta>span{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.test-paper .write-rule{display:inline-block;width:180px;border-bottom:1.5px solid #728997;height:1.4em}
+.test-paper .write-rule.short{width:85px}
+.test-paper .sheet-stage-strip{flex:unset;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 4px}
+.test-paper .sheet-stage-strip span{display:block;background:#f0f7fb;border:1px solid #b5cdd9;border-radius:7px;text-align:center;font-size:.77em;font-weight:900;padding:6px 3px;letter-spacing:.25px}
+.test-paper .task{flex:1;min-height:0;gap:0;display:grid;grid-template-rows:auto minmax(0,1fr);border:2px solid #bfd1db;border-radius:14px;padding:0;background:#fff;overflow:hidden;break-inside:avoid}
+.test-paper .task:nth-of-type(even){border-color:#b4cad6}
+.test-paper .task-head{display:flex;align-items:center;gap:11px;background:#f2f8fb;padding:8px 13px;border-bottom:1.5px solid #cfdee6;min-height:49px;flex-shrink:0}
+.test-paper .task-number{display:grid;place-items:center;flex:none;width:35px;height:35px;border:2px solid #4f839d;border-radius:9px;background:white;color:#1f617f;font-weight:1000;font-size:1.05em}
+.test-paper .task-heading{font-size:.98em;line-height:1.35;font-weight:900;color:#203e51}
+.test-paper .task-content{padding:10px 16px;display:flex;flex-direction:column;gap:9px;justify-content:space-around;min-height:0}
+.test-paper .task-content>p{margin:0}
+.test-paper .math{font-size:1.2em;line-height:1.35;font-weight:900;letter-spacing:.5px}
+.test-paper .math-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;align-items:center}
+.test-paper .math-grid>div{padding:7px 5px;text-align:center;background:#fafcfd;border:1px dashed #d1dce3;border-radius:6px}
+.test-paper .counting{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:1.1em}
+.test-paper .counting>div{padding:11px 6px;border:1px solid #d2e0e6;border-radius:9px;min-height:68px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.test-paper .dots{justify-content:center;max-width:100%;gap:4px}
+.test-paper .dots span{width:12px;height:12px}
+.test-paper .line{height:1.8em;min-height:0;border-bottom:1.5px solid #8da6b6}
+.test-paper .tree{max-width:170px;gap:1px}
+.test-paper .node{min-width:50px;min-height:40px;padding:6px}
+.test-paper .fork{height:20px;width:115px;margin-top:8px}
+.test-paper .branches{gap:9px}
+.test-paper .row{justify-content:space-around}
+.test-paper .sack{background:#f9fcff;border:2px solid #8fabb9;min-height:59px}
+.test-paper .coin{background:white;border:2px solid #788e9d;min-width:35px;min-height:35px;display:inline-grid;place-items:center}
+.test-paper .banknote{background:#f2f8f3;border:2px solid #718c79;padding:7px 12px}
+.test-paper .money-grid{gap:8px 18px}
+.test-paper .money-grid>div{padding:7px 4px;border:1px solid #d4e0e6;border-radius:9px;text-align:center}
+.test-paper .money-grid .sack{margin:5px 0}
+.test-paper .problem{font-size:1.07em;font-weight:650;line-height:1.6;border-left:4px solid #80a9bc;padding-left:13px;background:#f7fbfd;padding-top:6px;padding-bottom:6px}
+.test-paper .task-content:has(.problem){justify-content:space-between;gap:8px}
+.test-paper .task-content:has(.problem)>div[style*="min-height:64px"]{background:repeating-linear-gradient(to bottom,#fff 0,#fff 32px,#e6eef2 32px,#e6eef2 33px);border:1.5px solid #a7bbc6!important;min-height:80px!important}
+.test-paper .sheet-foot{flex:unset;color:#557183;border-top:1px solid #c8d8e2;padding-top:8px;font-size:.74em;font-weight:750;margin-top:2px}
+.test-paper .exam-rod-model{display:flex;flex-direction:column;gap:6px;margin:0 auto;border:1px dashed #aec8d7;border-radius:8px;padding:8px 12px;background:#f8fbfd;align-items:flex-start}
+.test-paper .exam-rod-row{display:flex;gap:6px;align-items:center}
+.test-paper .exam-rod-row small{width:48px;color:#577487;font-size:.7em;font-weight:850}
+.test-paper .exam-rod{display:inline-flex;align-items:center;justify-content:center;width:calc(var(--units)*20px);height:31px;border:2px solid #37546a;border-radius:5px;background:var(--rod-color);font-size:.87em;font-weight:900;color:#152e3f}
+.test-paper .exam-empty-rod{height:32px;width:100px;border:2px dashed #8ca9ba;border-radius:5px;text-align:center;line-height:26px;font-weight:900}
+@media(min-width:851px) and (max-width:1220px){.test-paper .write-rule{width:100px}.test-paper .write-rule.short{width:60px}.test-paper .sheet-label{font-size:.72em}.test-paper .task-heading{font-size:.85em}}
+@media(max-width:850px){.test-paper .task-head{min-height:30px;padding:4px 6px;gap:5px}.test-paper .task-number{width:25px;height:25px}.test-paper .task-content{padding:5px 7px;gap:3px}.test-paper .meta{gap:4px}.test-paper .write-rule{width:75px}.test-paper .write-rule.short{width:40px}.test-paper .sheet-stage-strip span{padding:2px}.test-paper .sheet-head{padding-bottom:6px}.test-paper .math-grid>div{padding:3px}.test-paper .exam-rod{width:calc(var(--units)*12px);height:23px}.test-paper .task-content:has(.problem)>div[style*="min-height:64px"]{min-height:35px!important}.test-paper .dots span{width:8px;height:8px}}
+@media print{
+ .test-paper{height:297mm;min-height:297mm;max-height:297mm;padding:12mm 15mm;font-size:12pt;gap:7px}
+ .test-paper .task-head{padding:7px 10px;min-height:42px}
+ .test-paper .task-number{width:29px;height:29px}
+ .test-paper .task-content{padding:7px 11px;gap:6px}
+ .test-paper .sheet-head{padding-bottom:9px}
+ .test-paper .sheet-label{font-size:.74em}
+ .test-paper .sheet-main-title{font-size:1.38em}
+ .test-paper .meta{font-size:.78em;padding:3px 0}
+ .test-paper .write-rule{width:108px}
+ .test-paper .write-rule.short{width:62px}
+ .test-paper .sheet-stage-strip span{font-size:.68em;padding:5px 2px}
+ .test-paper .math-grid>div{padding:5px 3px}
+ .test-paper .exam-rod{width:calc(var(--units)*16px);height:27px}
+ .test-paper .task-content:has(.problem)>div[style*="min-height:64px"]{min-height:65px!important}
+ .test-paper .sheet-foot{font-size:.68em}
+ .test-paper,.test-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
 <body data-print="test">
 <header class="top"><div><h1>Generador de evaluación OAOA</h1><p>Currículo de Canarias · 1.º de Primaria · CEIP Camino Largo</p></div><div><a class="btn" href="../examenes/">← Exámenes</a> <a class="btn" href="../fichas/">Fichas</a></div></header>
 <main><p class="intro">Generador curricular piloto: cuadernillo A4, rúbrica analítica instrumental y guía de evaluación manipulativa y oral. No modifica las fichas del alumnado.</p>
