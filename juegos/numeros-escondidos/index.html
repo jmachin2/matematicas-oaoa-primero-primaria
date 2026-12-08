@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Los números escondidos · Juego OAOA</title>
+<style>
+:root{--ink:#193849;--blue:#287ca7;--line:#b8d2df;--bg:#eaf4f9;--green:#def4e5;--red:#fff0ec}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.35 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #f9b743;outline-offset:3px}
+.app{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{background:#fff;border-bottom:3px solid #b7d3e0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 18px;flex-wrap:wrap}
+.brand{display:flex;gap:11px;align-items:center}.brand-icon{font-size:30px;width:50px;height:50px;border-radius:13px;border:3px solid var(--ink);display:grid;place-items:center}.brand h1{margin:0;font-size:clamp(20px,2.4vw,27px)}.brand small{font-size:13px;color:#527286;font-weight:750}
+.links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:white;border:2px solid #92b8ca;border-radius:12px;padding:9px 13px;font-weight:850;min-height:43px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:#267ba7;border-color:#267ba7;color:white}.btn.soft{background:#e8f4fa}.btn.green{background:#def4e5;border-color:#89c79a}.btn:disabled{opacity:.5;cursor:default}
+main{width:min(1500px,100%);margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.62fr);gap:12px;align-items:start}
+.board{background:white;border:3px solid #a9cadc;border-radius:18px;padding:16px;box-shadow:0 6px 24px #31587312;min-width:0}
+.board-top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:3px solid #bdd4df;padding-bottom:13px}
+.board-title{font-size:clamp(25px,3vw,39px);line-height:1.04;font-weight:1000;margin:0}.board-sub{font-size:14px;color:#527080;font-weight:750;margin:5px 0 0}
+.target{display:flex;align-items:center;gap:11px;background:#f0f8fc;padding:8px 12px;border:2px solid #9dbfcf;border-radius:15px;flex-shrink:0}.target b{font-size:13px;text-align:right}.target-number{background:#fff;border:4px solid #355b70;border-radius:13px;min-width:72px;height:72px;display:grid;place-items:center;font-size:49px;line-height:1;font-weight:1000}
+.equations{display:grid;gap:8px;margin-top:12px}
+.math-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center;justify-items:center;gap:8px;border:2px solid #c5d8e2;border-radius:15px;padding:9px 20px;min-height:91px;background:linear-gradient(90deg,#fbfdff,#fff)}
+.math-row.active{border-color:#5197b8;background:#edf8fd}
+.math-row.solved{background:#eef9f1;border-color:#82bd91}
+.digit-box{position:relative;width:min(114px,100%);height:70px;display:grid;place-items:center;border:4px solid #395c70;border-radius:12px;background:white;font-size:49px;font-weight:950}
+.plus{font-size:43px;font-weight:950;color:#345566}
+.cover{position:absolute;inset:-4px;display:grid;place-items:center;border:4px solid #243b49;border-radius:50%;background:#fff;color:#152d3c;font-size:52px;font-weight:1000;line-height:1;z-index:2;box-shadow:0 4px 0 #bdcbd3}
+.cover:hover{background:#f2f9fc}.cover:focus-visible{outline-offset:4px}.cover.is-active{background:#fff2c9;border-color:#be8d22}
+.cover .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.row-status{position:absolute;right:7px;top:7px;font-size:18px;font-weight:900;color:#347046}
+.board-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.counter{font-weight:900;background:#e8f5fb;border:2px solid #b3d2e0;padding:7px 12px;border-radius:10px}.banner{font-size:14px;color:#43687a;font-weight:750}
+.sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:white;border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 5px 19px #3158730d}
+.panel h2{margin:0 0 10px;font-size:19px}.panel p{margin:6px 0;color:#415f70}
+.target-select{display:flex;gap:8px;flex-wrap:wrap}.target-select button{font-size:24px;font-weight:950;min-width:56px;min-height:53px;padding:5px}
+.target-select button.selected{background:#dceffc;border-color:#2479a5}
+.settings{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.settings label{font-size:13px;font-weight:850}.settings select{border:2px solid #a9c8d8;border-radius:9px;padding:8px;background:#fff;min-height:41px}
+.status{background:#f2f8fb;border:2px solid #b8d4e2;border-radius:12px;padding:12px;font-weight:750;line-height:1.55;min-height:64px}
+.status.success{background:#e7f8ec;border-color:#76b98c}.status.error{background:#fff1ec;border-color:#d99480}
+.answers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+.answers button{font-weight:950;font-size:22px;min-height:54px;padding:5px;border:2px solid #adc7d6;border-radius:10px;background:white}
+.answers button:hover{background:#e7f5fb}
+.answers button.correct{border-color:#54966c;background:#d9f4e3}
+.answers button.wrong{border-color:#d48979;background:#fce5e0}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.secret{color:#425f71;border:2px dashed #aec8d7;border-radius:10px;padding:9px 10px;background:#f7fbfd;font-weight:750;font-size:14px}
+.rod-pair{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:11px 0}
+.rod-row{display:flex;align-items:center;gap:7px;max-width:100%}.rod-row b{min-width:59px;font-size:12px}
+.rod{--unit:25px;height:31px;width:calc(var(--len)*var(--unit));display:grid;place-items:center;background:var(--rod-color);border:2px solid #334b58;border-radius:4px;font-weight:950;flex-shrink:0;color:#142d37}
+.rod.hollow{background:repeating-linear-gradient(45deg,#f6fafc,#f6fafc 7px,#e6edf2 7px,#e6edf2 14px)}
+.toggle{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.toggle input{height:20px;width:20px}
+.instructions{font-size:14px}.instructions ol{padding-left:22px;margin:7px 0}.instructions li{margin:6px 0}
+.teacher-advanced[hidden],.hidden{display:none!important}.teacher-advanced{border-top:1px solid #d5e5ec;margin-top:10px;padding-top:10px}
+.foot-note{font-size:12px;color:#567281}
+#srUpdates{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+@media(min-width:1200px){.math-row{min-height:102px}.digit-box{height:81px;font-size:56px}.cover{font-size:60px}}
+@media(max-width:980px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.panel:last-child{grid-column:span 2}.board{padding:10px}.math-row{min-height:81px}}
+@media(max-width:650px){header{padding:7px 10px}.board-top{gap:7px}.board-title{font-size:24px}.target{padding:5px;gap:5px}.target-number{min-width:55px;height:55px;font-size:38px}.target b{font-size:11px}.digit-box{width:80px;height:67px;font-size:46px}.math-row{min-height:78px;padding:6px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.cover{font-size:46px}.plus{font-size:33px}.sidebar{grid-template-columns:1fr}.panel:last-child{grid-column:span 1}}
+@media print{header,.sidebar,.board-bottom,.board-sub,#srUpdates{display:none!important}body{background:white}main{display:block;width:100%;padding:0}.board{box-shadow:none;border:0;border-radius:0;padding:0}.board-top{padding:0 0 15mm}.board-title{font-size:26pt}.target-number{min-width:24mm;height:24mm}.equations{gap:4mm}.math-row{height:25mm;min-height:25mm}.digit-box{height:19mm;width:27mm}.cover{box-shadow:none}@page{size:A4 landscape;margin:12mm}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="brand-icon" aria-hidden="true">🔎</div><div><h1>Los números escondidos</h1><small>Matemáticas OAOA · 1.º de Primaria · CEIP Camino Largo</small></div></div><div class="links"><a class="btn" href="../">← Juegos</a><button type="button" class="btn" id="soundBtn" aria-pressed="false">🔇 Sonido</button><button type="button" class="btn" id="fullBtn">⛶ Pantalla completa</button></div></header>
+<main><section class="board" aria-label="Tablero del juego"><div class="board-top"><div><h2 class="board-title">🔎 Los números escondidos</h2><p class="board-sub">¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?</p></div><div class="target"><b>NÚMERO<br>OBJETIVO</b><div id="targetNumber" class="target-number">8</div></div></div><div id="equations" class="equations" aria-label="Cinco parejas que forman el número objetivo"></div><div class="board-bottom"><div id="progress" class="counter">Descubiertos: 0 / 2</div><div id="roundHint" class="banner">Observa las dos partes. Busca la que falta.</div></div></section>
+<aside class="sidebar"><section class="panel"><h2>🎯 Elige el número objetivo</h2><div class="target-select" id="targetButtons"><button data-target="7" type="button">7</button><button data-target="8" type="button" class="selected">8</button><button data-target="9" type="button">9</button><button data-target="10" type="button">10</button></div><div class="actions" style="margin-top:11px"><button type="button" class="btn primary" id="newRound">🎲 Nueva ronda</button><button type="button" class="btn" id="resetRound">↻ Reiniciar</button></div><div class="settings" style="margin-top:11px"><label for="coverCount">Tapas:</label><select id="coverCount"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><label class="toggle"><input id="randomTarget" type="checkbox"> Objetivo aleatorio</label></div></section>
+<section class="panel"><h2>🕵️ Descubre y comprueba</h2><div id="feedback" class="status" role="status" aria-live="polite">Pulsa una tapa con «?» para comenzar.</div><div id="answers" class="answers" aria-label="Opciones de respuesta"></div><div class="actions"><button type="button" class="btn soft" id="hintBtn">💡 Pista</button><button type="button" class="btn" id="rodBtn">🧱 Regletas</button><button type="button" class="btn green" id="revealBtn">👁 Destapar</button></div><div id="clue" class="secret hidden"></div><div id="rodHelp" class="hidden"></div><p class="foot-note">Primero di tu respuesta en voz alta. Después toca el número para comprobarla. El docente también puede destapar directamente.</p></section>
+<section class="panel"><h2>👩‍🏫 Modo docente</h2><p class="instructions">Pregunta guía: «¿Qué número hay debajo de la tapa? ¿Cómo lo sabes?»</p><div class="actions"><button type="button" class="btn" id="teacherBtn" aria-expanded="false">⚙ Ajustes docentes</button><button type="button" class="btn" id="printBoard">🖨 Tablero A4</button><button type="button" class="btn" id="printCovers">✂ Tapas A4</button></div><div class="teacher-advanced" id="teacherAdvanced" hidden><label class="toggle"><input type="checkbox" id="teacherReveal"> Permitir destapar sin responder</label><label class="toggle"><input type="checkbox" id="showAnswers"> Mostrar todos los números (preparación)</label><label class="toggle"><input type="checkbox" id="allowZero"> Incluir el 0 en las parejas cuando corresponda</label><p class="foot-note">Las cinco filas se generan con sumas correctas. Se evita ocultar simultáneamente ambas partes de una pareja.</p></div><div class="instructions"><ol><li>Elige 7, 8, 9 o 10 y una o varias tapas.</li><li>Un niño explica cómo encuentra la parte escondida.</li><li>Selecciona la respuesta o usa «Destapar».</li><li>Resuelve todas las tapas y cambia de ronda.</li></ol></div><div class="foot-note">Acierto y explicación son evidencias distintas: el docente escucha y observa la estrategia usada.</div></section></aside>
+</main><div id="srUpdates" aria-live="polite"></div></div>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const colors={1:'#f7f4ec',2:'#d95757',3:'#9acb6a',4:'#ed9abc',5:'#edda4a',6:'#2d7b4d',7:'#202020',8:'#8b5a35',9:'#337bb4',10:'#e58d32'};
+const state={target:8,pairs:[],hidden:[],solved:new Set(),active:null,clue:0,round:0,sound:false};
+let audio=null;
+function tone(correct){if(!state.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.type='sine';osc.frequency.value=correct?880:240;gain.gain.setValueAtTime(.035,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.22);osc.start();osc.stop(audio.currentTime+.23)}catch(_e){}}
+function result(msg,kind=''){let e=$('#feedback');e.textContent=msg;e.className='status'+(kind?' '+kind:'');$('#srUpdates').textContent=msg}
+function availablePairs(n,allowZero){let list=[];for(let a=n;a>=0;a--){let b=n-a;if(!allowZero&&(!a||!b))continue;if(a>=b)list.push([a,b])}return list}
+function makePairs(n){let list=availablePairs(n,$('#allowZero').checked);let both=list.flatMap(([a,b])=>a!==b?[[a,b],[b,a]]:[[a,b]]);if(!both.length)return [[n-1,1]];let shift=(state.round*2)%both.length;let out=[];for(let k=0;k<both.length&&out.length<5;k++){let row=both[(k+shift)%both.length];if(!out.some(x=>x[0]===row[0]&&x[1]===row[1]))out.push(row)}while(out.length<5)out.push(both[(out.length+shift)%both.length]);return out}
+function coverings(){let n=Math.min(5,Number($('#coverCount').value));let spots=[];for(let i=0;i<5;i++)spots.push((i*3+state.round)%5);let unique=[...new Set(spots)];for(let i=0;i<5;i++)if(!unique.includes(i))unique.push(i);let chosen=unique.slice(0,n).map(i=>({row:i,side:(i+state.round)%2}));if(state.target===8&&state.round===0&&n>=2){chosen[0]={row:0,side:0};chosen[1]={row:4,side:1}}return chosen}
+function hiddenAt(row,side){return state.hidden.find(h=>h.row===row&&h.side===side)}
+function isSolved(row,side){return state.solved.has(row+'-'+side)}
+function coverId(h){return h.row+'-'+h.side}
+function boardHTML(){const all=$('#showAnswers').checked;$('#targetNumber').textContent=state.target;$('#equations').innerHTML=state.pairs.map((pair,r)=>'<div class="math-row'+(state.active&&state.active.row===r?' active':'')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?' solved':'')+'" data-row="'+r+'">'+pair.map((v,side)=>'<div class="digit-box"><span>'+v+'</span>'+(hiddenAt(r,side)&&!isSolved(r,side)&&!all?'<button class="cover'+(state.active&&state.active.row===r&&state.active.side===side?' is-active':'')+'" type="button" data-cover="'+r+'-'+side+'" aria-label="Tapa de la fila '+(r+1)+', lado '+(side===0?'izquierdo':'derecho')+'">?<span class="sr"> Abrir desafío</span></button>':'')+'</div>').join('<span class="plus">+</span>')+(state.hidden.some(h=>h.row===r&&isSolved(h.row,h.side))?'<span class="row-status" aria-label="Resuelto">✓</span>':'')+'</div>').join('');
+$$('[data-cover]').forEach(b=>b.onclick=()=>{let [r,side]=b.dataset.cover.split('-').map(Number);choose(r,side)});
+$('#progress').textContent='Descubiertos: '+state.solved.size+' / '+state.hidden.length;
+}
+function options(){let a=$('#answers');a.innerHTML='';if(!state.active||isSolved(state.active.row,state.active.side))return;const ans=state.pairs[state.active.row][state.active.side];let opts=[Math.max(0,ans-2),Math.max(0,ans-1),ans,Math.min(10,ans+1),Math.min(10,ans+2)].filter((v,i,list)=>list.indexOf(v)===i);for(let n=0;opts.length<5&&n<=10;n++)if(!opts.includes(n))opts.push(n);opts.sort((a,b)=>a-b);opts.forEach(n=>{let b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-label','Responder '+n);b.dataset.answer=n;b.onclick=()=>answer(n,b);a.appendChild(b)})}
+function choose(row,side){state.active={row,side};state.clue=0;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();options();const known=state.pairs[row][1-side];result('Fila '+(row+1)+': ¿qué número falta para formar '+state.target+' con '+known+'? Explícalo antes de comprobar.')}
+function finishRow(correct){if(!state.active)return;let {row,side}=state.active,value=state.pairs[row][side],known=state.pairs[row][1-side];state.solved.add(coverId(state.active));state.active=null;boardHTML();$('#answers').innerHTML='';$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');result('✓ ¡Descubierto! Falta '+value+' porque '+value+' y '+known+' forman '+state.target+'.'+(state.solved.size===state.hidden.length?' ¡Misión completada!':''),'success');tone(correct)}
+function answer(n,b){if(!state.active)return;const ans=state.pairs[state.active.row][state.active.side];if(n===ans){b.classList.add('correct');finishRow(true)}else{b.classList.add('wrong');result('Ese número no completa el total. Piensa cuántos faltan para llegar a '+state.target+'.','error');tone(false)}}
+function clue(){if(!state.active){result('Primero pulsa una tapa con interrogante.');return}const {row,side}=state.active,part=state.pairs[row][1-side],missing=state.pairs[row][side];state.clue++;let text=missing===part?'Es un doble: las dos partes son iguales.':state.clue===1?'Empieza en '+part+' y cuenta hasta '+state.target+'. ¿Cuántos pasos das?':'Piensa en el total '+state.target+' y en la parte conocida '+part+'. Usa las regletas para buscar la diferencia.';$('#clue').textContent='💡 '+text;$('#clue').classList.remove('hidden')}
+function rod(n,label){if(n<1||n>10)return '<span class="rod hollow" style="--len:1">0</span>';return '<span class="rod" style="--len:'+n+';--rod-color:'+colors[n]+'" title="Regleta '+n+'">'+label+'</span>'}
+function showRods(){if(!state.active){result('Primero pulsa una tapa.');return}const {row,side}=state.active,known=state.pairs[row][1-side],miss=state.pairs[row][side],help=$('#rodHelp');help.classList.toggle('hidden');if(help.classList.contains('hidden'))return;help.innerHTML='<div class="rod-pair"><div class="rod-row"><b>Todo</b>'+rod(state.target,state.target)+'</div><div class="rod-row"><b>Partes</b>'+rod(known,known)+'<span class="rod hollow" style="--len:'+Math.max(1,miss)+'">?</span></div></div><p class="foot-note">La regleta que falta debe completar la misma longitud del total.</p>'}
+function newRound({reset=false}={}){if(!reset)state.round++;if($('#randomTarget').checked)state.target=7+Math.floor(Math.random()*4);state.pairs=makePairs(state.target);state.hidden=coverings();state.solved=new Set;state.active=null;state.clue=0;$('#showAnswers').checked=false;$('#clue').classList.add('hidden');$('#rodHelp').classList.add('hidden');boardHTML();$('#answers').innerHTML='';result('Busca las tapas con interrogante. Explica qué parte falta para formar '+state.target+'.');$$('[data-target]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===state.target))}
+$$('[data-target]').forEach(b=>b.onclick=()=>{state.target=Number(b.dataset.target);state.round=0;newRound({reset:true})});
+$('#newRound').onclick=()=>newRound();
+$('#resetRound').onclick=()=>newRound({reset:true});
+$('#coverCount').onchange=()=>newRound({reset:true});
+$('#allowZero').onchange=()=>newRound({reset:true});
+$('#randomTarget').onchange=()=>newRound({reset:true});
+$('#teacherBtn').onclick=()=>{let box=$('#teacherAdvanced'),open=box.hidden;box.hidden=!open;$('#teacherBtn').setAttribute('aria-expanded',String(open))};
+$('#showAnswers').onchange=()=>{boardHTML();if($('#showAnswers').checked)result('Modo preparación: números visibles. Desmarca la opción para volver a taparlos.');else result('Tapas colocadas. Pulsa una para responder.');options()};
+$('#revealBtn').onclick=()=>{if(!state.active){result('Selecciona primero una tapa.');return}if(!$('#teacherReveal').checked){result('Para destapar directamente, el docente debe activar «Permitir destapar sin responder» en Ajustes docentes.');return}finishRow(true)};
+$('#hintBtn').onclick=clue;$('#rodBtn').onclick=showRods;
+$('#soundBtn').onclick=()=>{state.sound=!state.sound;$('#soundBtn').textContent=state.sound?'🔊 Sonido':'🔇 Sonido';$('#soundBtn').setAttribute('aria-pressed',String(state.sound))};
+$('#fullBtn').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.();return}document.documentElement.requestFullscreen?.().catch(()=>result('La pantalla completa no está disponible en este navegador.'))};
+function printPage(kind){const title=kind==='board'?'Los números escondidos · Tablero reutilizable':'Los números escondidos · Tapas para recortar';const w=window.open('','_blank');if(!w){result('El navegador ha bloqueado la ventana de impresión. Permite ventanas emergentes.','error');return}
+const row='<div class="paper-row"><div class="square"></div><strong>+</strong><div class="square"></div></div>';
+const body=kind==='board'?'<header><h1>🔎 Los números escondidos</h1><div class="paper-target">NÚMERO OBJETIVO <span></span></div></header><main>'+row.repeat(5)+'</main>':'<h1>Tapas para recortar · Los números escondidos</h1><div class="paper-covers"><div>?</div><div>?</div><div>?</div></div>';
+w.document.open();w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 landscape;margin:11mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111;background:#fff}h1{font-size:27pt;margin:0 0 6mm}header{display:flex;align-items:center;justify-content:space-between}main{display:grid;gap:4mm}.paper-target{font-size:13pt;font-weight:bold;display:flex;gap:4mm;align-items:center}.paper-target span{display:inline-block;width:25mm;height:25mm;border:3px solid #111;border-radius:4mm}.paper-row{height:28mm;display:flex;align-items:center;justify-content:center;gap:15mm;border:2px solid #111;border-radius:4mm}.paper-row .square{height:22mm;width:22mm;border:3px solid #111;border-radius:2mm}.paper-row strong{font-size:32pt}.paper-covers{display:flex;gap:20mm;align-items:center;justify-content:space-around;margin-top:33mm}.paper-covers div{width:57mm;height:57mm;border:5px solid #111;border-radius:50%;display:grid;place-items:center;font-size:92pt;font-weight:900;background:#fff}.paper-covers div:last-child{margin-left:3mm}@media print{html,body{width:100%;height:auto}}</style></head><body>'+body+'</body></html>');w.document.close();w.onload=()=>{w.focus();w.print()}}
+$('#printBoard').onclick=()=>printPage('board');$('#printCovers').onclick=()=>printPage('covers');
+newRound({reset:true});
+})();
+</script>
+<script src="../../assets/fullscreen-persistent.js"></script>
+</body></html>
