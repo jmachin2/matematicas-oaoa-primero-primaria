@@ -218,7 +218,7 @@ function render(){
  if(state.stage>=3)equations[1]=total+' − '+known+' = '+missing;
  if(state.completed)equations[2]=total+' − '+missing+' = '+known;
  ['sumLine','sub1Line','sub2Line'].forEach((id,i)=>{const e=$('#'+id);e.classList.toggle('complete',!!equations[i]);e.querySelector('span').textContent=equations[i]||'___ '+(i===0?'+':'−')+' ___ = ___'});
- $('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed);if(i===state.stage)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});
+ $$('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed);if(i===state.stage)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});
  $$('#roundButtons .round-button').forEach((e,i)=>e.classList.toggle('active',i===state.idx));
  $('#rodTray').hidden=state.stage!==0;
  $('#speakBtn').textContent=state.stage===1?'🗣 He explicado la suma':state.stage===2?'🗣 He explicado esta resta':'🗣 He explicado la segunda resta';
