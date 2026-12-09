@@ -158,8 +158,44 @@ body.demo-mode #demoMsg{min-height:0}
 .stage-instruction{width:100%;text-align:center;background:#ffedc5;border-bottom:2px solid #bd975e;padding:5px 12px;font-size:13px;font-weight:900;color:#6d471f}
 body.demo-mode .stage-instruction{font-size:17px}
 @media print{.stage-instruction{display:none!important}}
+
+/* Vista sencilla de inicio: una superficie, un mensaje y controles grandes. */
+body.demo-mode .play-panel{background:linear-gradient(180deg,#fff8e6,#faedcf)}
+body.demo-mode .stage-instruction{font-size:14px;padding:4px 10px}
+body.demo-mode .play-head p{display:none}
+body.demo-mode .play-head{padding-bottom:8px}
+body.demo-mode .play-panel{padding:12px 15px}
+body.demo-mode .workbench{padding:17px 15px}
+body.demo-mode .rod-line{margin:12px 0}
+body.demo-mode .rod-track{padding:11px 8px;min-height:84px}
+body.demo-mode .rod{height:60px;font-size:31px;--unit:clamp(28px,3.8vw,48px)}
+body.demo-mode .slot{--unit:clamp(28px,3.8vw,48px);height:65px;font-size:31px}
+body.demo-mode .rod-placeholder{--unit:clamp(28px,3.8vw,48px);height:65px}
+body.demo-mode .removed-dock .rod{--unit:clamp(28px,3.8vw,48px)}
+body.demo-mode .tree-circle{width:72px;height:72px;font-size:33px}
+body.demo-mode .tree-area h3{font-size:19px}
+body.demo-mode .operations{padding:9px 13px;margin-top:8px}
+body.demo-mode .operations h3{font-size:18px;margin:0 0 6px}
+body.demo-mode .operation{min-height:61px;font-size:clamp(19px,2.1vw,28px)}
+body.demo-mode .operation small{font-size:11px}
+body.demo-mode .move-instruction{font-size:15px;margin-top:7px;padding:7px 10px}
+body.demo-mode .rod-tray{margin-top:9px;padding:8px}
+body.demo-mode .tray-title{font-size:15px}
+body.demo-mode .tray-choices{padding-bottom:5px;min-height:66px}
+body.demo-mode .tray-choice{padding:5px}
+body.demo-mode .tray-choice .rod{--unit:17px;height:30px;font-size:17px}
+body.demo-mode .demo-controls{padding:9px;gap:12px;margin-top:9px}
+body.demo-mode .demo-oral .demo-question{font-size:clamp(18px,2vw,27px)}
+body.demo-mode .demo-oral .demo-phrase{font-size:clamp(17px,1.8vw,25px)}
+body.demo-mode .demo-actions .action{min-height:48px}
+html:fullscreen{background:#294c35;overflow:auto}
+html:fullscreen body{min-height:100vh}
+html:fullscreen main{margin:0 auto}
+.top-links #fullscreenBtn{position:relative;z-index:5}
+button,.rod.interactive,.stage-chip,.tray-choice{touch-action:manipulation}
+@media(max-width:700px){body.demo-mode .scene{display:grid;grid-template-columns:1fr}body.demo-mode .rod{--unit:24px}body.demo-mode .slot,body.demo-mode .rod-placeholder{--unit:24px}body.demo-mode .workbench{padding:7px}body.demo-mode .rod-label{width:57px;font-size:14px}body.demo-mode .rod-track{min-height:72px;padding:7px}body.demo-mode .rod-tray{margin-top:7px}}
 </style></head>
-<body><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">🧱</div><div><h1>Completa la regleta</h1><small>Una suma y dos restas · Matemáticas OAOA · 1.º Primaria</small></div></div><div class="top-links"><a href="../">← Juegos</a><button type="button" class="mode-switch" id="demoModeBtn" aria-pressed="false">🧑‍🏫 Modo demostración</button><button type="button" id="soundBtn" aria-pressed="true">🔊 Sonido</button><button type="button" id="fullscreenBtn">⛶ Pantalla completa</button></div></header>
+<body class="demo-mode"><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">🧱</div><div><h1>Completa la regleta</h1><small>Una suma y dos restas · Matemáticas OAOA · 1.º Primaria</small></div></div><div class="top-links"><a href="../">← Juegos</a><button type="button" class="mode-switch" id="demoModeBtn" aria-pressed="true">⚙ Mostrar opciones</button><button type="button" id="soundBtn" aria-pressed="true">🔊 Sonido</button><button type="button" id="fullscreenBtn">⛶ Pantalla completa</button></div></header>
 <nav class="stage-bar" id="stageBar" aria-label="Elegir una fase del juego"><button type="button" class="stage-chip active" data-stage="0" aria-current="step">1 · COMPLETAR</button><button type="button" class="stage-chip" data-stage="1">2 · SUMAR Y HABLAR</button><button type="button" class="stage-chip" data-stage="2">3 · QUITAR UNA PARTE</button><button type="button" class="stage-chip" data-stage="3">4 · QUITAR LA OTRA</button></nav><div class="stage-instruction" id="stageInstruction">👆 Puedes tocar cualquiera de las cuatro fases. Se muestra el montaje necesario para practicarla.</div>
 <main><section class="panel play-panel" aria-label="Tablero de regletas"><div class="play-head"><div><h2>🌿 El bosque de las regletas</h2><p>Construye, explica y comprueba con las mismas piezas.</p></div><div class="round-badge" id="roundBadge">RETO 1 / 6</div></div>
 <div class="scene"><div class="workbench"><div class="workbench-title">ALINEA LAS REGLETAS POR LA IZQUIERDA</div><div class="rod-line"><span class="rod-label">TODO</span><div class="rod-track" id="wholeTrack"></div></div><div class="rod-line"><span class="rod-label">PARTES</span><div class="rod-track" id="partsTrack"></div></div></div><div class="tree-area"><h3>🌳 Árbol de partes</h3><div class="tree"><div class="tree-circle" id="treeWhole">6</div><div class="tree-branches"></div><div class="tree-bottom"><div class="tree-circle" id="treeKnown">4</div><div class="tree-circle unknown" id="treeMissing">?</div></div></div><div class="tree-caption">Un todo y dos partes</div></div></div>
@@ -296,7 +332,7 @@ function setup(){
  // Dos presentaciones del mismo estado: la maestra puede modelar sin modificar operaciones.
  rounds.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+r.title;$('#demoRoundSelect').appendChild(opt)});
  const modeButton=$('#demoModeBtn');
- modeButton.onclick=()=>{const enabled=document.body.classList.toggle('demo-mode');modeButton.setAttribute('aria-pressed',String(enabled));modeButton.textContent=enabled?'🧑‍🏫 Volver al modo alumnado':'🧑‍🏫 Modo demostración';render();msg(enabled?'Modo demostración: coloca, retira y devuelve las piezas. Explica cada acción.':'Modo alumnado: puedes continuar el mismo reto.')};
+ modeButton.onclick=()=>{const enabled=document.body.classList.toggle('demo-mode');modeButton.setAttribute('aria-pressed',String(enabled));modeButton.textContent=enabled?'⚙ Mostrar opciones':'🎮 Vista sencilla';render();msg(enabled?'Vista sencilla: mueve las piezas y explica lo que haces.':'Opciones docentes: puedes configurar y continuar el mismo reto.')};
  $('#demoRoundSelect').onchange=ev=>begin(Number(ev.target.value));
  $('#demoSpeak').onclick=()=>$('#speakBtn').click();
  $('#demoRebuild').onclick=()=>$('#rebuildBtn').click();
@@ -314,7 +350,20 @@ function setup(){
 rounds.forEach((r,i)=>{let b=document.createElement('button');b.type='button';b.className='round-button';b.textContent=i<4?''+(i+1):i===4?'Ej.':'★';b.title=r.title+' · '+r.time;b.setAttribute('aria-label',r.title);b.onclick=()=>{begin(i);play('tap')};$('#roundButtons').appendChild(b)});$('#roundDescription').textContent='Retos del vídeo: completar 3→4, 4→5, 4→6 y 5→7. También hay un ejemplo y una ampliación.';
  $('#speakBtn').onclick=speak;$('#rebuildBtn').onclick=rebuild;$('#nextBtn').onclick=()=>begin((state.idx+1)%rounds.length);$('#resetBtn').onclick=()=>begin(state.idx);
  $('#printBtn').onclick=()=>window.print();$('#soundBtn').onclick=()=>{state.muted=!state.muted;$('#soundBtn').textContent=state.muted?'🔇 Sonido':'🔊 Sonido';$('#soundBtn').setAttribute('aria-pressed',String(!state.muted));if(!state.muted)play('tap')};
- $('#fullscreenBtn').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>msg('No se puede activar pantalla completa en este navegador.'))}};
+ // Pantalla completa nativa: NO crea iframe ni vuelve a cargar el juego.
+ $('#fullscreenBtn').onclick=async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+   else msg('Este navegador no admite pantalla completa. Usa F11.');
+  }catch(e){msg('No se pudo activar la pantalla completa. Puedes usar F11.')}
+ };
+ document.addEventListener('fullscreenchange',()=>{
+  const active=!!document.fullscreenElement;
+  $('#fullscreenBtn').textContent=active?'⛶ Salir pantalla completa':'⛶ Pantalla completa';
+  $('#fullscreenBtn').setAttribute('aria-pressed',String(active));
+  $('#fullscreenBtn').setAttribute('aria-label',active?'Salir de pantalla completa':'Entrar en pantalla completa');
+ });
  // PDI: tocar una regleta y después el hueco; también arrastrar físicamente con el dedo
  let start=null;
  document.addEventListener('pointerdown',ev=>{
@@ -339,4 +388,4 @@ rounds.forEach((r,i)=>{let b=document.createElement('button');b.type='button';b.
 setup()
 })();
 </script>
-<script src="../../assets/fullscreen-persistent.js"></script></body></html>
+</body></html>
