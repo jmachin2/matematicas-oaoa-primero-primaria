@@ -83,7 +83,7 @@ jobs:
             assert w.find_element(By.ID,'soundBtn').get_attribute('aria-pressed')=='true'
             errors=[e['message'] for e in w.get_log('browser') if e['level']=='SEVERE' and 'favicon' not in e['message']]
             assert not errors,errors[:5]
-            print("JUEGO COMPLETA LA REGLETA: AUDITORÍA SUPERADA",flush=True)
+            print("JUEGO COMPLETA LA REGLETA: AUDITORÍA SUPERADA — manipulación de piezas y guía oral",flush=True)
           finally:
             w.quit()
           PY
