@@ -1,0 +1,1 @@
+# Sonidos CC0 para Los numeros escondidos\n- gem.wav: Gem collect SFX, Bobjt, CC0, https://opengameart.org/content/gem-collect-sfx\n- win.ogg: Win Jingle, Fupi, CC0, https://opengameart.org/content/win-jingle\n- select.ogg, hint.ogg, wrong.ogg: variantes CC0 de Gem collect SFX (o Kenney Interface Sounds, CC0, si la descarga ZIP esta disponible).\n
