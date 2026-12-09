@@ -69,7 +69,7 @@ jobs:
               w.find_element(By.ID,"speakBtn").click()
               assert w.find_element(By.CSS_SELECTOR,"#sub2Line span").text==f"{total} − {missing} = {known}"
               assert w.find_element(By.ID,"nextBtn").is_displayed()
-              assert "reto superado" in w.find_element(By.ID,"completion").text.lower()
+              assert "reto superado" in w.find_element(By.ID,"completion").get_attribute("textContent").lower()
               print("Reto",idx+1,":",known,"+",missing,"=",total,"SUMA + DOS RESTAS + RECONSTRUCCIÓN OK",flush=True)
             w.find_element(By.ID,'soundBtn').click()
             assert w.find_element(By.ID,'soundBtn').get_attribute('aria-pressed')=='false'
