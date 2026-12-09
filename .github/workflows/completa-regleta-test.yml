@@ -56,16 +56,21 @@ jobs:
               known_rod=w.find_element(By.CSS_SELECTOR,f'#partsTrack .rod.interactive[data-length="{known}"]')
               known_rod.click()
               assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==1
+              assert w.find_element(By.ID,"removedDock").is_displayed()
+              assert w.find_element(By.CSS_SELECTOR,"#removedDockBody .rod").text==str(known)
               assert w.find_element(By.ID,"speakBtn").is_enabled()
               w.find_element(By.ID,"speakBtn").click()
               assert w.find_element(By.CSS_SELECTOR,"#sub1Line span").text==f"{total} − {known} = {missing}"
               assert w.find_element(By.ID,"rebuildBtn").is_displayed()
               assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==1,"Mantener hueco hasta reconstruir"
-              w.find_element(By.ID,"rebuildBtn").click()
+              # Reconstrucción manipulativa: devolver la pieza retirada, no usar respuesta automática.
+              w.find_element(By.CSS_SELECTOR,"#removedDockBody .rod").click()
               assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==0
+              assert len(w.find_elements(By.CSS_SELECTOR,"#removedDockBody .rod"))==0
               rod=w.find_element(By.CSS_SELECTOR,f'#partsTrack .rod.interactive[data-length="{missing}"]')
               rod.click()
               assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==1
+              assert w.find_element(By.CSS_SELECTOR,"#removedDockBody .rod").text==str(missing)
               w.find_element(By.ID,"speakBtn").click()
               assert w.find_element(By.CSS_SELECTOR,"#sub2Line span").text==f"{total} − {missing} = {known}"
               assert w.find_element(By.ID,"nextBtn").is_displayed()
