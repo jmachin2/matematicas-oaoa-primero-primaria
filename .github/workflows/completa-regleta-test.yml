@@ -77,6 +77,25 @@ jobs:
               assert w.find_element(By.ID,"nextBtn").is_displayed()
               assert "reto superado" in w.find_element(By.ID,"completion").get_attribute("textContent").lower()
               print("Reto",idx+1,":",known,"+",missing,"=",total,"SUMA + DOS RESTAS + RECONSTRUCCIÓN OK",flush=True)
+            # Las cuatro cabeceras deben ser botones navegables de verdad.
+            stage_buttons=w.find_elements(By.CSS_SELECTOR,"#stageBar button[data-stage]")
+            assert len(stage_buttons)==4
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="1"]').click()
+            assert w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="1"]').get_attribute('aria-current')=='step'
+            assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod"))==2
+            assert w.find_element(By.CSS_SELECTOR,"#sumLine span").text.startswith("___"),"No dar la respuesta escrita antes de verbalizar"
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="2"]').click()
+            assert w.find_element(By.ID,"removedDock").is_displayed()
+            assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod"))==2
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="3"]').click()
+            assert w.find_element(By.ID,"rebuildBtn").is_displayed()
+            assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==1
+            w.find_element(By.ID,"rebuildBtn").click()
+            assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod-placeholder"))==0
+            assert len(w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod"))==2
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="0"]').click()
+            assert w.find_element(By.ID,"missingSlot").is_displayed()
+            print("ACCESO DIRECTO A LAS CUATRO FASES OK",flush=True)
             # Modo modelado: tablero completo, guion oral grande, controles sincronizados.
             w.find_element(By.ID,'demoModeBtn').click()
             assert w.execute_script("return document.body.classList.contains('demo-mode')")
