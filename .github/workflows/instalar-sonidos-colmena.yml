@@ -64,7 +64,7 @@ jobs:
               if out.exists():continue
               speed=24000*mult
               af=f'asetrate={int(speed)},aresample=24000,volume={gain}'
-              proc=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(folder/'gem.wav'),'-af',af,'-ac','1','-ar','24000','-c:a','libvorbis','-q:a','3',str(out)],capture_output=True,text=True)
+              proc=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y','-i',str(folder/'gem.wav'),'-af',af,'-ac','1','-ar','24000','-c:a','libvorbis','-q:a','3',str(out)],capture_output=True,text=True)
               assert proc.returncode==0,("No se pudo crear",name,proc.stderr)
               print("CC0 variante",name,out.stat().st_size,flush=True)
           existing=list(folder.glob('*.ogg'))+list(folder.glob('*.wav'))
