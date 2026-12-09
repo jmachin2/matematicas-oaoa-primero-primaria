@@ -1,4 +1,4 @@
-name: Comprobar navegación y manipulación · Completa la regleta
+name: Probar las cuatro fases navegables de Completa la regleta
 on:
   push:
     paths:
