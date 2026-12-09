@@ -39,6 +39,7 @@ jobs:
               assert w.find_element(By.ID,"treeKnown").text==str(known)
               assert w.find_element(By.ID,"treeMissing").text=="?"
               assert w.find_element(By.ID,"missingSlot").is_displayed()
+              print("DEBUG",idx,"stage",w.execute_script("return document.querySelectorAll('#trayChoices [data-choice]').length"),"choices",w.execute_script("return document.querySelector('#trayChoices').innerHTML.slice(0,200)"),flush=True)
               if missing!=2:
                 w.find_element(By.CSS_SELECTOR,'[data-choice="2"]').click()
                 w.find_element(By.ID,"missingSlot").click()
