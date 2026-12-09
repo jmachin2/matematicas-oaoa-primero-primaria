@@ -83,11 +83,26 @@ main{width:min(1550px,100%);margin:0 auto;padding:16px;display:grid;grid-templat
 @media(max-width:700px){.top{padding:9px}.top-links{width:100%;justify-content:space-between}.top-links a,.top-links button{padding:7px 9px;font-size:13px}.stage-bar{gap:4px;padding:6px}.stage-chip{font-size:10px;padding:5px 7px}main{padding:10px}.panel{padding:10px}.scene{grid-template-columns:1fr}.tree-area{display:grid;justify-items:center}.rod{--unit:24px}.slot,.rod-placeholder{--unit:24px}.rod-label{width:49px}.operation-grid{gap:5px}.operation{min-height:59px;font-size:17px}.sidebar{grid-template-columns:1fr}.sidebar .panel:last-child{grid-column:span 1}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{body{background:white}header,.top,.stage-bar,.sidebar,#flash,#sparkleLayer,#completion{display:none!important}main{display:block;margin:0;padding:0}.play-panel{border:0;box-shadow:none;background:white}.workbench,.operations,.tree-area{background:white}.rod,.operation{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
+
+/* Manipulación explicativa: la pieza quitada permanece visible fuera del todo. */
+.removed-dock{margin-top:12px;padding:10px 12px;border:3px dashed #bb9061;border-radius:13px;background:#fff9e9;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;min-height:84px;transition:background .15s,border-color .15s}
+.removed-dock.drop-over{border-color:#5f9a4f;background:#e8f7d8}
+.removed-dock-label{font-size:13px;font-weight:1000;color:#79522b;line-height:1.2}
+.removed-dock-body{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:850;color:#8a7157}
+.removed-dock .rod{--unit:clamp(22px,3vw,34px);cursor:pointer}
+.removed-dock .rod:focus-visible{outline:4px solid #6fc9f9}
+.rebuild-note{font-size:12px;max-width:215px;line-height:1.3}
+.move-instruction{background:#e8f5de;border:2px solid #86b66e;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-weight:850;font-size:14px}
+.rod.dragging{opacity:.55;filter:saturate(.6)}
+.rod-track.drop-over{background:#e9f8d7;border-color:#629a45}
+#speakBtn{font-size:15px}
+@media(max-width:700px){.removed-dock{grid-template-columns:80px minmax(0,1fr);gap:7px}.removed-dock .rod{--unit:24px}}
 </style></head>
 <body><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">🧱</div><div><h1>Completa la regleta</h1><small>Una suma y dos restas · Matemáticas OAOA · 1.º Primaria</small></div></div><div class="top-links"><a href="../">← Juegos</a><button type="button" id="soundBtn" aria-pressed="true">🔊 Sonido</button><button type="button" id="fullscreenBtn">⛶ Pantalla completa</button></div></header>
 <nav class="stage-bar" id="stageBar" aria-label="Fases del juego"><span class="stage-chip active" data-stage="0">1 · COMPLETAR</span><span class="stage-chip" data-stage="1">2 · SUMAR Y HABLAR</span><span class="stage-chip" data-stage="2">3 · QUITAR UNA PARTE</span><span class="stage-chip" data-stage="3">4 · QUITAR LA OTRA</span></nav>
 <main><section class="panel play-panel" aria-label="Tablero de regletas"><div class="play-head"><div><h2>🌿 El bosque de las regletas</h2><p>Construye, explica y comprueba con las mismas piezas.</p></div><div class="round-badge" id="roundBadge">RETO 1 / 6</div></div>
 <div class="scene"><div class="workbench"><div class="workbench-title">ALINEA LAS REGLETAS POR LA IZQUIERDA</div><div class="rod-line"><span class="rod-label">TODO</span><div class="rod-track" id="wholeTrack"></div></div><div class="rod-line"><span class="rod-label">PARTES</span><div class="rod-track" id="partsTrack"></div></div></div><div class="tree-area"><h3>🌳 Árbol de partes</h3><div class="tree"><div class="tree-circle" id="treeWhole">6</div><div class="tree-branches"></div><div class="tree-bottom"><div class="tree-circle" id="treeKnown">4</div><div class="tree-circle unknown" id="treeMissing">?</div></div></div><div class="tree-caption">Un todo y dos partes</div></div></div>
+<div class="removed-dock" id="removedDock" aria-label="Zona de regletas retiradas"><div class="removed-dock-label">📤 REGLETA<br>QUE QUITO</div><div class="removed-dock-body" id="removedDockBody">Aquí aparecerá la regleta cuando la quites.</div></div><div class="move-instruction" id="moveInstruction">Primero coloca una regleta en el hueco; también puedes tocarla y después tocar el hueco.</div>
 <div class="rod-tray" id="rodTray"><div class="tray-title">🧱 ELIGE LA REGLETA QUE FALTA · Puedes tocarla o arrastrarla</div><div class="tray-choices" id="trayChoices"></div></div>
 <div class="operations"><h3>📝 Una familia de operaciones</h3><div class="operation-grid"><div class="operation" id="sumLine"><small>SUMA</small><span>___ + ___ = ___</span></div><div class="operation" id="sub1Line"><small>PRIMERA RESTA</small><span>___ − ___ = ___</span></div><div class="operation" id="sub2Line"><small>SEGUNDA RESTA</small><span>___ − ___ = ___</span></div></div></div>
 </section>
@@ -118,6 +133,19 @@ function render(){
  else if(state.stage===3&&state.removed==='missing'){parts=rod(known)+'<span class="rod-placeholder" style="--n:'+missing+'">QUITADA</span>'}
  else{parts=rod(known,{interactive:state.stage===1||state.stage===2})+rod(missing,{interactive:state.stage===1||state.stage===3})}
  $('#partsTrack').innerHTML=parts;
+ const taken=state.removed==='known'?known:state.removed==='missing'?missing:null;
+ $('#removedDock').hidden=!(state.stage===2||state.stage===3);
+ const dock=$('#removedDockBody');
+ if(taken!==null){
+   dock.innerHTML='<span class="rod interactive" role="button" tabindex="0" draggable="true" data-length="'+taken+'" style="--n:'+taken+';--color:'+palette[taken]+'" aria-label="Regleta retirada del '+taken+(state.stage===3?' — tocar para reconstruir el todo':'')+'">'+taken+'</span><span class="rebuild-note">'+(state.stage===3?'Toca esta regleta o arrástrala de vuelta a PARTES para reconstruir el todo.':'La he quitado. ¿Qué regleta queda dentro del todo?')+'</span>';
+   if(state.stage===3){
+     const piece=dock.querySelector('.rod');
+     piece.onclick=rebuild;piece.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();rebuild()}};
+     piece.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','rebuild');ev.dataTransfer.effectAllowed='move'};
+   }
+ }else dock.textContent='Arrastra aquí la regleta que vas a quitar o tócala en la fila de PARTES.';
+ $('#moveInstruction').textContent=state.stage===0?'Completa el hueco y comprueba que las dos filas terminan en el mismo sitio.':state.stage===1?'Señala las dos partes, di la suma en voz alta y pulsa «Ya lo he explicado».':state.stage===2?(state.removed==='known'?'Observa la parte que queda y explica oralmente la resta.':'Toca o arrastra fuera la regleta del '+known+' para ver qué queda.'):(state.completed?'Has explicado la suma y las dos restas.':state.removed==='known'?'Reconstruye el todo devolviendo la regleta que has quitado.':state.removed==='rebuild'?'Toca o arrastra fuera la OTRA regleta: la del '+missing+'.':'Observa lo que queda y explica la segunda resta.');
+
  $('#treeWhole').textContent=total;$('#treeKnown').textContent=known;$('#treeMissing').textContent=assembled?missing:'?';$('#treeMissing').classList.toggle('unknown',!assembled);
  let equations=[null,null,null];
  if(state.stage>=2||state.stage===1&&state.spoken)equations[0]=known+' + '+missing+' = '+total;
@@ -127,6 +155,8 @@ function render(){
  $$('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed)});
  $$('#roundButtons .round-button').forEach((e,i)=>e.classList.toggle('active',i===state.idx));
  $('#rodTray').hidden=state.stage!==0;
+ $('#speakBtn').textContent=state.stage===1?'🗣 He explicado la suma':state.stage===2?'🗣 He explicado esta resta':'🗣 He explicado la segunda resta';
+
  $('#speakBtn').hidden=state.stage===3&&state.removed==='known';$('#speakBtn').disabled=!canSpeak();
  $('#rebuildBtn').hidden=!(state.stage===3&&state.removed!=='rebuild'&&!state.completed);
  $('#nextBtn').hidden=!state.completed;
@@ -144,7 +174,7 @@ function render(){
  slot.ondragover=ev=>{ev.preventDefault();slot.classList.add('over')};slot.ondragleave=()=>slot.classList.remove('over');slot.ondrop=ev=>{ev.preventDefault();insertRod(Number(ev.dataTransfer.getData('text/plain')))};
  }
  else{
- const active=$$('#partsTrack .rod.interactive');active.forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Tocar regleta '+el.dataset.length+' para '+(state.stage===1?'formar la suma':'retirar esta parte'));el.onclick=()=>touchRod(Number(el.dataset.length));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click()}}});
+ const active=$('#partsTrack .rod.interactive');active.forEach(el=>{el.setAttribute('draggable',String(state.stage===2||state.stage===3));el.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','remove:'+el.dataset.length);ev.dataTransfer.effectAllowed='move'};el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Tocar regleta '+el.dataset.length+' para '+(state.stage===1?'formar la suma':'retirar esta parte'));el.onclick=()=>touchRod(Number(el.dataset.length));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click()}}});
  }
 }
 function canSpeak(){if(state.completed)return false;if(state.stage===0)return false;if(state.stage===1)return state.clickedParts.size===2;if(state.stage===2)return state.removed==='known';if(state.stage===3)return state.removed==='missing';return false}
@@ -161,16 +191,40 @@ function speak(){if(!canSpeak())return;const {total,known}=rounds[state.idx],mis
  else if(state.stage===3){state.completed=true;msg('¡Una suma y dos restas! Las tres cuentan la misma relación entre todo y partes.','good');play('win');glitter(true);flash('good');const el=$('#completion');el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
  render()
 }
-function rebuild(){if(state.stage!==3||state.completed)return;state.removed='rebuild';render();msg('Las dos partes vuelven a formar '+rounds[state.idx].total+'. Ahora retira la OTRA regleta.');play('tap')}
+function rebuild(){if(state.stage!==3||state.completed||state.removed!=='known')return;state.removed='rebuild';render();msg('Las dos partes vuelven a formar '+rounds[state.idx].total+'. Ahora retira la OTRA regleta.');play('tap')}
 function begin(idx){state.idx=idx;state.stage=0;state.completed=false;state.selected=null;state.clickedParts=new Set;state.spoken=false;state.removed=null;render();msg('Observa el todo y la parte conocida. Encuentra la regleta que falta.')}
-function setup(){rounds.forEach((r,i)=>{let b=document.createElement('button');b.type='button';b.className='round-button';b.textContent=i<4?''+(i+1):i===4?'Ej.':'★';b.title=r.title+' · '+r.time;b.setAttribute('aria-label',r.title);b.onclick=()=>{begin(i);play('tap')};$('#roundButtons').appendChild(b)});$('#roundDescription').textContent='Retos del vídeo: completar 3→4, 4→5, 4→6 y 5→7. También hay un ejemplo y una ampliación.';
+function setup(){
+ // Arrastrar una parte a la bandeja «regleta que quito».
+ const dockEl=$('#removedDock'),trackEl=$('#partsTrack');
+ dockEl.ondragover=ev=>{if(state.stage!==2&&state.stage!==3)return;ev.preventDefault();dockEl.classList.add('drop-over')};
+ dockEl.ondragleave=()=>dockEl.classList.remove('drop-over');
+ dockEl.ondrop=ev=>{ev.preventDefault();dockEl.classList.remove('drop-over');const raw=ev.dataTransfer.getData('text/plain');if(raw.startsWith('remove:'))touchRod(Number(raw.slice(7)))};
+ trackEl.ondragover=ev=>{if(state.stage!==3||state.removed!=='known')return;ev.preventDefault();trackEl.classList.add('drop-over')};
+ trackEl.ondragleave=()=>trackEl.classList.remove('drop-over');
+ trackEl.ondrop=ev=>{ev.preventDefault();trackEl.classList.remove('drop-over');if(ev.dataTransfer.getData('text/plain')==='rebuild')rebuild()};
+rounds.forEach((r,i)=>{let b=document.createElement('button');b.type='button';b.className='round-button';b.textContent=i<4?''+(i+1):i===4?'Ej.':'★';b.title=r.title+' · '+r.time;b.setAttribute('aria-label',r.title);b.onclick=()=>{begin(i);play('tap')};$('#roundButtons').appendChild(b)});$('#roundDescription').textContent='Retos del vídeo: completar 3→4, 4→5, 4→6 y 5→7. También hay un ejemplo y una ampliación.';
  $('#speakBtn').onclick=speak;$('#rebuildBtn').onclick=rebuild;$('#nextBtn').onclick=()=>begin((state.idx+1)%rounds.length);$('#resetBtn').onclick=()=>begin(state.idx);
  $('#printBtn').onclick=()=>window.print();$('#soundBtn').onclick=()=>{state.muted=!state.muted;$('#soundBtn').textContent=state.muted?'🔇 Sonido':'🔊 Sonido';$('#soundBtn').setAttribute('aria-pressed',String(!state.muted));if(!state.muted)play('tap')};
  $('#fullscreenBtn').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>msg('No se puede activar pantalla completa en este navegador.'))}};
  // PDI: tocar una regleta y después el hueco; también arrastrar físicamente con el dedo
  let start=null;
- document.addEventListener('pointerdown',ev=>{const btn=ev.target.closest?.('[data-choice]');if(btn&&state.stage===0)start={number:Number(btn.dataset.choice),x:ev.clientX,y:ev.clientY,id:ev.pointerId}},true);
- document.addEventListener('pointerup',ev=>{if(!start||start.id!==ev.pointerId)return;let dx=ev.clientX-start.x,dy=ev.clientY-start.y,n=start.number;start=null;if(Math.hypot(dx,dy)<22)return;const dest=document.elementFromPoint(ev.clientX,ev.clientY);if(dest?.closest?.('#missingSlot'))insertRod(n)},true);
+ document.addEventListener('pointerdown',ev=>{
+   const btn=ev.target.closest?.('[data-choice]');
+   const part=ev.target.closest?.('#partsTrack .rod.interactive');
+   const removed=ev.target.closest?.('#removedDockBody .rod');
+   if(btn&&state.stage===0)start={kind:'add',number:Number(btn.dataset.choice),x:ev.clientX,y:ev.clientY,id:ev.pointerId};
+   else if(part&&(state.stage===2||state.stage===3))start={kind:'remove',number:Number(part.dataset.length),x:ev.clientX,y:ev.clientY,id:ev.pointerId};
+   else if(removed&&state.stage===3&&state.removed==='known')start={kind:'rebuild',x:ev.clientX,y:ev.clientY,id:ev.pointerId};
+ },true);
+ document.addEventListener('pointerup',ev=>{
+   if(!start||start.id!==ev.pointerId)return;
+   const {kind,number,x,y}=start;start=null;
+   if(Math.hypot(ev.clientX-x,ev.clientY-y)<22)return;
+   const dest=document.elementFromPoint(ev.clientX,ev.clientY);
+   if(kind==='add'&&dest?.closest?.('#missingSlot'))insertRod(number);
+   if(kind==='remove'&&dest?.closest?.('#removedDock'))touchRod(number);
+   if(kind==='rebuild'&&dest?.closest?.('#partsTrack'))rebuild();
+ },true);
  begin(0)
 }
 setup()
