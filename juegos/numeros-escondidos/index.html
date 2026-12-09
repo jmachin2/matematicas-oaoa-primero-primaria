@@ -237,8 +237,32 @@ function note(frequency,start,duration,volume=.07,shape='sine'){
  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
  o.connect(gain);gain.connect(ctx.destination);o.start(now);o.stop(now+duration+.01)}catch(_e){}
 }
+/* Audios CC0 locales descargados por la acción de GitHub.
+   Si faltara un fichero en la primera publicación, WebAudio mantiene el juego operativo. */
+const soundFiles={
+ select:'audio/select.ogg',start:'audio/select.ogg',
+ hint:'audio/hint.ogg',wrong:'audio/wrong.ogg',
+ correct:'audio/gem.wav',win:'audio/win.ogg'
+};
+const soundVolumes={select:.22,start:.22,hint:.26,wrong:.16,correct:.32,win:.27};
+const soundCache={};
+function playFile(type){
+ const path=soundFiles[type];if(!path)return false;
+ try{
+  if(!soundCache[type]){
+   const el=new Audio(path);el.preload='auto';el.volume=soundVolumes[type]||.22;
+   el.addEventListener('error',()=>{el.dataset.bad='1'});
+   soundCache[type]=el;
+  }
+  const master=soundCache[type];if(master.dataset.bad==='1')return false;
+  const sound=master.cloneNode(true);sound.volume=soundVolumes[type]||.22;
+  const promise=sound.play();if(promise&&promise.catch)promise.catch(()=>{});
+  return true;
+ }catch(_err){return false}
+}
 function soundFx(type){
  if(!state.sound)return;
+ if(playFile(type))return;
  if(type==='select'){note(525,0,.09,.028,'triangle');note(720,.075,.13,.025)}
  if(type==='hint'){note(570,0,.12,.038);note(760,.09,.15,.035)}
  if(type==='wrong'){note(350,0,.15,.035,'triangle');note(280,.13,.21,.03,'triangle')}
