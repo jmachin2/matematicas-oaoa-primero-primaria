@@ -291,7 +291,7 @@ function openStage(target){
 }
 function begin(idx){state.idx=idx;state.stage=0;state.completed=false;state.selected=null;state.clickedParts=new Set;state.spoken=false;state.removed=null;render();msg('Observa el todo y la parte conocida. Encuentra la regleta que falta.')}
 function setup(){
- $('#stageBar [data-stage]').forEach(button=>button.onclick=()=>openStage(Number(button.dataset.stage)));
+ $$('#stageBar [data-stage]').forEach(button=>button.onclick=()=>openStage(Number(button.dataset.stage)));
 
  // Dos presentaciones del mismo estado: la maestra puede modelar sin modificar operaciones.
  rounds.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+r.title;$('#demoRoundSelect').appendChild(opt)});
