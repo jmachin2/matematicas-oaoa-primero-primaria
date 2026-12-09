@@ -31,6 +31,24 @@ jobs:
           try:
             w.get("http://127.0.0.1:8795/juegos/completa-regleta/")
             WebDriverWait(w,12).until(lambda a: a.find_element(By.ID,"missingSlot").is_displayed())
+            # La vista sencilla debe estar activa desde el primer acceso.
+            assert w.execute_script("return document.body.classList.contains('demo-mode')")
+            assert w.find_element(By.ID,'demoControls').is_displayed()
+            assert not w.find_element(By.CSS_SELECTOR,'.sidebar').is_displayed()
+            assert len(w.find_elements(By.CSS_SELECTOR,'#stageBar button'))==4
+            # Probar pantalla completa real y controles posteriores a entrar.
+            w.find_element(By.ID,'fullscreenBtn').click()
+            WebDriverWait(w,7).until(lambda a:a.execute_script("return !!document.fullscreenElement"))
+            assert len(w.find_elements(By.CSS_SELECTOR,'#persistentFullscreenOverlay'))==0,"No debe crearse un iframe"
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="1"]').click()
+            assert w.find_element(By.ID,"treeMissing").text=="1","Los botones deben actuar en fullscreen"
+            w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="0"]').click()
+            assert w.find_element(By.ID,"missingSlot").is_displayed()
+            w.find_element(By.ID,"fullscreenBtn").click()
+            WebDriverWait(w,7).until(lambda a:not a.execute_script("return !!document.fullscreenElement"))
+            # Abrir ajustes para recorrer el banco de seis retos.
+            w.find_element(By.ID,'demoModeBtn').click()
+            assert w.find_element(By.CSS_SELECTOR,'.sidebar').is_displayed()
             cases=[(4,3),(5,4),(6,4),(7,5),(6,4),(6,5)]
             for idx,(total,known) in enumerate(cases):
               missing=total-known
@@ -97,7 +115,7 @@ jobs:
             w.find_element(By.CSS_SELECTOR,'#stageBar [data-stage="0"]').click()
             assert w.find_element(By.ID,"missingSlot").is_displayed()
             print("ACCESO DIRECTO A LAS CUATRO FASES OK",flush=True)
-            # Modo modelado: tablero completo, guion oral grande, controles sincronizados.
+            # Regresar a vista sencilla para probar modelado.
             w.find_element(By.ID,'demoModeBtn').click()
             assert w.execute_script("return document.body.classList.contains('demo-mode')")
             assert w.find_element(By.ID,'demoModeBtn').get_attribute('aria-pressed')=='true'
