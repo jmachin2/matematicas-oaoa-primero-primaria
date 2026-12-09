@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Completa la regleta · Una suma y dos restas · OAOA</title>
+<style>
+:root{--ink:#49331e;--wood:#8b552b;--gold:#ffcb54;--cream:#fff6db;--leaf:#487344;--mint:#e7f7d8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.35 Arial,Helvetica,sans-serif;color:var(--ink)}body{background:radial-gradient(circle at 8% 18%,#94b36666,transparent 30%),radial-gradient(circle at 88% 85%,#214d3988,transparent 40%),#294c35}
+button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:4px solid #6fc9f9;outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#3c2920;border-bottom:5px solid #c89145;color:#fff4d8;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}.brand-icon{height:45px;width:45px;display:grid;place-items:center;background:#ffdb78;border:3px solid #9a601b;border-radius:12px;font-size:27px}.brand h1{font-size:clamp(20px,2.4vw,27px);margin:0;font-weight:1000}.brand small{font-size:12px;color:#e7d4b7}
+.top-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top-links a,.top-links button{color:#fff3d4;text-decoration:none;background:#725136;border:2px solid #b98f54;border-radius:10px;padding:9px 13px;font-weight:900;min-height:44px}
+.top-links button[aria-pressed=false]{background:#564039}
+.stage-bar{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 12px;background:#f7d98f;border-bottom:3px solid #a87d45}
+.stage-chip{display:flex;gap:7px;align-items:center;background:#fff2cd;border:2px solid #cbad6b;border-radius:30px;font-weight:900;font-size:12px;padding:7px 11px;color:#654321}
+.stage-chip.active{background:#e8c1f4;border-color:#8056a3;color:#4a2664;box-shadow:0 0 0 3px #a373b83d}.stage-chip.done{background:#dff0c0;border-color:#6fa34f;color:#3b5f25}
+main{width:min(1550px,100%);margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.52fr) minmax(330px,.67fr);gap:17px}
+.panel{background:linear-gradient(180deg,#fff1ce,#f8e1ae);border:5px solid #99632e;border-radius:18px;box-shadow:0 5px 0 #653e1c,0 11px 26px #0e201888;padding:17px}
+.play-panel{background:linear-gradient(180deg,#fff8e6,#faedcf);border-width:7px;border-color:#a37138;box-shadow:0 0 0 4px #dcb666,0 14px 30px #132a1ba6;min-width:0}
+.play-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px dashed #d6b77c;padding-bottom:11px}
+.play-head h2{font-size:clamp(24px,2.6vw,33px);margin:0;color:#603918}.play-head p{margin:5px 0 0;color:#705b42;font-weight:750}.round-badge{background:#ffdf89;border:3px solid #a9722e;border-radius:12px;padding:9px 12px;font-weight:1000;white-space:nowrap;color:#64421d}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:14px;align-items:center;margin-top:12px}
+.workbench{background:linear-gradient(160deg,#fffdf0,#f6e2b9);border:3px solid #c1975a;border-radius:16px;padding:15px 12px;min-width:0}
+.workbench-title{font-size:13px;font-weight:950;letter-spacing:.7px;color:#78552f;margin-bottom:12px}
+.rod-line{display:flex;gap:7px;align-items:center;margin:10px 0}
+.rod-label{width:63px;font-weight:950;font-size:14px;flex-shrink:0}
+.rod-track{flex:1;min-width:0;background:#fffaf0;border:2px dashed #bda578;border-radius:9px;padding:9px 7px;min-height:78px;display:flex;align-items:center;overflow-x:auto;position:relative}
+.rod{--unit:clamp(22px,3vw,34px);display:grid;place-items:center;height:51px;flex:none;width:calc(var(--n) * var(--unit));background:var(--color);border:3px solid #473625;border-radius:7px;box-shadow:inset 0 3px #ffffff42,0 4px #46301d27;color:#172734;font-weight:1000;font-size:26px;line-height:1;user-select:none;touch-action:manipulation;transition:filter .15s,transform .15s}
+.rod.dark{color:white;text-shadow:0 1px 3px #222}.rod.interactive{cursor:pointer}.rod.interactive:hover{filter:brightness(1.11);transform:translateY(-2px)}.rod.removable{outline:4px solid #bc90e6;outline-offset:2px;animation:breathe 1.65s ease-in-out infinite}.rod.chosen{outline:4px solid #e8bb2c;outline-offset:3px}
+.slot{--unit:clamp(22px,3vw,34px);height:57px;flex:none;width:calc(var(--n) * var(--unit));min-width:70px;display:flex;align-items:center;justify-content:center;border:3px dashed #aa78c4;border-radius:10px;background:repeating-linear-gradient(45deg,#f9ebff,#f9ebff 10px,#e6d3f0 10px,#e6d3f0 20px);font-size:25px;font-weight:1000;color:#8252a3;cursor:pointer;touch-action:manipulation}
+.slot.over{background:#dcf4c0;border-color:#548b3e}
+.rod-placeholder{height:55px;display:grid;place-items:center;width:calc(var(--n) * var(--unit));border:3px dashed #d0a47b;background:#fffbf3;border-radius:8px;color:#9e795c;font-size:13px;font-weight:950;flex:none}
+.rod-tray{margin-top:17px;background:#fff7df;border:3px solid #c89d60;border-radius:13px;padding:12px}
+.tray-title{font-size:15px;font-weight:950;color:#67411d;margin-bottom:7px}
+.tray-choices{display:flex;gap:10px;justify-content:flex-start;align-items:flex-start;overflow-x:auto;padding:6px 6px 12px;min-height:80px}
+.tray-choice{background:#fff;border:2px solid #bd9d70;border-radius:9px;padding:7px;box-shadow:0 4px 0 #ceb58d;cursor:grab;min-width:57px;display:grid;place-items:center;gap:3px;flex:none}
+.tray-choice .rod{--unit:17px;height:32px;font-size:18px;border-width:2px;max-width:170px}.tray-choice small{font-weight:900;font-size:12px}
+.tray-choice:hover{border-color:#9064ab;background:#f7ecff}.tray-choice.selected{border:3px solid #8050a0;background:#eee0fb}.tray-choice:disabled{opacity:.5}
+.tree-area{background:#fffdf1;border:3px solid #cba775;border-radius:15px;padding:9px;text-align:center}
+.tree-area h3{margin:1px 0 8px;font-size:17px;color:#6b4628}
+.tree{display:grid;justify-items:center;gap:0}
+.tree-circle{width:75px;height:75px;border:4px solid #86592b;border-radius:50%;display:grid;place-items:center;background:#fff8df;font-weight:1000;font-size:32px;color:#603c20}
+.tree-circle.unknown{border-style:dashed;color:#a2876c}
+.tree-branches{height:39px;width:155px;position:relative}
+.tree-branches:before,.tree-branches:after{content:"";height:42px;width:3px;background:#9f773e;position:absolute;top:-3px;left:77px;transform-origin:top}.tree-branches:before{transform:rotate(53deg)}.tree-branches:after{transform:rotate(-53deg)}
+.tree-bottom{display:flex;gap:18px}
+.tree-caption{font-size:12px;font-weight:850;margin:6px 0 0;color:#856b46}
+.operations{margin-top:14px;background:#fffef4;border:3px solid #cfa86b;border-radius:13px;padding:13px}
+.operations h3{font-size:17px;margin:0 0 10px;color:#674321}
+.operation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.operation{background:#fff7e6;border:2px dashed #cdb18a;border-radius:10px;padding:11px 6px;min-height:68px;display:grid;place-items:center;gap:4px;text-align:center;font-size:clamp(17px,2vw,24px);font-weight:950;white-space:nowrap;color:#534739}
+.operation.complete{background:#e8f7cf;border:2px solid #89b969;color:#355627;animation:reveal .4s ease-out}
+.operation small{display:block;font-size:11px;letter-spacing:.4px}
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.speech{display:flex;align-items:center;gap:11px;padding:10px;border:3px solid #b28a4f;border-radius:14px;background:#ffe5a0}
+.mascot{font-size:54px;line-height:1}.speech-words{font-weight:900;font-size:clamp(15px,1.3vw,19px)}.speech-words small{display:block;margin-bottom:4px;font-size:12px;color:#7a5735}
+.panel h3{margin:0 0 8px;font-size:19px;color:#66411f}.panel p{font-size:15px;margin:5px 0 12px;color:#694a2d}
+.oraltip{margin-top:10px;padding:12px 14px;background:#fff9e6;border:2px solid #d5ad68;border-radius:13px;font-size:19px;font-weight:900;line-height:1.55}
+.msg{min-height:50px;background:#fffdf3;border:2px solid #cfb489;border-radius:11px;padding:10px;font-weight:850;line-height:1.45;margin:10px 0}
+.msg.good{background:#e7f7d5;border-color:#89b96b;color:#396022}.msg.bad{background:#fff0df;border-color:#db8e70;color:#8f472d}
+.actions{display:flex;flex-wrap:wrap;gap:9px}
+.action{background:linear-gradient(#fff9e6,#edc989);border:3px solid #ac7735;box-shadow:0 4px 0 #80501d;border-radius:11px;padding:10px 13px;color:#55331d;font-weight:1000;min-height:49px}
+.action.primary{background:linear-gradient(#ffe383,#f6af3a);border-color:#a36a18}
+.action.green{background:linear-gradient(#e8f9c5,#a4d76e);border-color:#719f48}
+.action:disabled{opacity:.43;cursor:not-allowed}
+.rounds{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.round-button{min-width:49px;min-height:43px;background:#fff5da;border:2px solid #b58b51;border-radius:10px;font-weight:1000;color:#68441f}
+.round-button.active{background:#ffd36d;border:3px solid #946020}
+.teacher{margin-top:10px;border-top:2px dashed #d9b479;padding-top:10px}
+.teacher summary{font-weight:900;cursor:pointer}
+.teacher button{margin-top:8px}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:30}
+#flash.good{background:radial-gradient(circle,#fff7aa6e,transparent 60%);animation:flash .65s ease-out}
+#flash.bad{background:radial-gradient(circle,#f9aa9580,transparent 60%);animation:flash .5s ease-out}
+#sparkleLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:32}
+.spark{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);color:var(--color);animation:spark .95s ease-out forwards}
+#completion{position:fixed;top:17%;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:35;pointer-events:none;background:#533923;border:5px solid #f7ce73;border-radius:20px;box-shadow:0 15px 50px #12201899;padding:20px 29px;color:#fff5ce;font-weight:1000;font-size:clamp(26px,4vw,44px);text-align:center;max-width:90vw}
+#completion.show{animation:win 2.4s ease both}
+@keyframes reveal{from{transform:scale(.91);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes breathe{50%{outline-color:#f7c74b;transform:translateY(-3px)}}
+@keyframes flash{25%{opacity:1}100%{opacity:0}}
+@keyframes spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(90deg)}}
+@keyframes win{0%{opacity:0;transform:translate(-50%,-30px) scale(.8)}15%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-20px)}}
+@media(max-width:1100px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar .panel:last-child{grid-column:span 2}.scene{grid-template-columns:minmax(0,1fr) 190px}}
+@media(max-width:700px){.top{padding:9px}.top-links{width:100%;justify-content:space-between}.top-links a,.top-links button{padding:7px 9px;font-size:13px}.stage-bar{gap:4px;padding:6px}.stage-chip{font-size:10px;padding:5px 7px}main{padding:10px}.panel{padding:10px}.scene{grid-template-columns:1fr}.tree-area{display:grid;justify-items:center}.rod{--unit:24px}.slot,.rod-placeholder{--unit:24px}.rod-label{width:49px}.operation-grid{gap:5px}.operation{min-height:59px;font-size:17px}.sidebar{grid-template-columns:1fr}.sidebar .panel:last-child{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:white}header,.top,.stage-bar,.sidebar,#flash,#sparkleLayer,#completion{display:none!important}main{display:block;margin:0;padding:0}.play-panel{border:0;box-shadow:none;background:white}.workbench,.operations,.tree-area{background:white}.rod,.operation{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
+</style></head>
+<body><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">🧱</div><div><h1>Completa la regleta</h1><small>Una suma y dos restas · Matemáticas OAOA · 1.º Primaria</small></div></div><div class="top-links"><a href="../">← Juegos</a><button type="button" id="soundBtn" aria-pressed="true">🔊 Sonido</button><button type="button" id="fullscreenBtn">⛶ Pantalla completa</button></div></header>
+<nav class="stage-bar" id="stageBar" aria-label="Fases del juego"><span class="stage-chip active" data-stage="0">1 · COMPLETAR</span><span class="stage-chip" data-stage="1">2 · SUMAR Y HABLAR</span><span class="stage-chip" data-stage="2">3 · QUITAR UNA PARTE</span><span class="stage-chip" data-stage="3">4 · QUITAR LA OTRA</span></nav>
+<main><section class="panel play-panel" aria-label="Tablero de regletas"><div class="play-head"><div><h2>🌿 El bosque de las regletas</h2><p>Construye, explica y comprueba con las mismas piezas.</p></div><div class="round-badge" id="roundBadge">RETO 1 / 6</div></div>
+<div class="scene"><div class="workbench"><div class="workbench-title">ALINEA LAS REGLETAS POR LA IZQUIERDA</div><div class="rod-line"><span class="rod-label">TODO</span><div class="rod-track" id="wholeTrack"></div></div><div class="rod-line"><span class="rod-label">PARTES</span><div class="rod-track" id="partsTrack"></div></div></div><div class="tree-area"><h3>🌳 Árbol de partes</h3><div class="tree"><div class="tree-circle" id="treeWhole">6</div><div class="tree-branches"></div><div class="tree-bottom"><div class="tree-circle" id="treeKnown">4</div><div class="tree-circle unknown" id="treeMissing">?</div></div></div><div class="tree-caption">Un todo y dos partes</div></div></div>
+<div class="rod-tray" id="rodTray"><div class="tray-title">🧱 ELIGE LA REGLETA QUE FALTA · Puedes tocarla o arrastrarla</div><div class="tray-choices" id="trayChoices"></div></div>
+<div class="operations"><h3>📝 Una familia de operaciones</h3><div class="operation-grid"><div class="operation" id="sumLine"><small>SUMA</small><span>___ + ___ = ___</span></div><div class="operation" id="sub1Line"><small>PRIMERA RESTA</small><span>___ − ___ = ___</span></div><div class="operation" id="sub2Line"><small>SEGUNDA RESTA</small><span>___ − ___ = ___</span></div></div></div>
+</section>
+<aside class="sidebar"><section class="panel"><div class="speech"><span class="mascot" aria-hidden="true">🐝</span><div class="speech-words"><small>ABEJITA MATEMÁTICA</small><span id="beePrompt">¿Qué regleta falta para completar el total?</span></div></div><div class="oraltip" id="oralScript">«Tengo ___. Ya tengo ___. ¿Cuántas me faltan?»</div><div class="msg" id="feedback" role="status" aria-live="polite">Elige una regleta y encájala en el hueco.</div><div class="actions"><button type="button" class="action primary" id="speakBtn" disabled>🗣 Ya lo he explicado</button><button type="button" class="action" id="rebuildBtn" hidden>↻ Reconstruir el todo</button><button type="button" class="action green" id="nextBtn" hidden>➡ Siguiente reto</button></div><p style="font-size:12px;margin:13px 0 0">La aplicación no graba ni reconoce la voz. El docente escucha y valida la explicación.</p></section>
+<section class="panel"><h3>🎯 Retos de la actividad</h3><div id="roundButtons" class="rounds"></div><p id="roundDescription">Completa 3 hasta 4.</p><details class="teacher"><summary>⚙ Opciones docentes</summary><div class="actions"><button type="button" class="action" id="resetBtn">↺ Reiniciar reto</button><button type="button" class="action" id="printBtn">🖨 Imprimir escena</button></div><p>Durante la fase de suma, toca las dos regletas para nombrarlas. En cada resta, toca la regleta que se retira. Antes de seguir, pide al niño que verbalice la acción.</p></details></section></aside>
+</main><div id="flash" aria-hidden="true"></div><div id="sparkleLayer" aria-hidden="true"></div><div id="completion" aria-hidden="true">🏆 ¡RETO SUPERADO!<div style="font-size:.51em">¡Has explicado la suma y las restas!</div></div>
+<script>
+(()=>{'use strict';
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const palette={1:'#f7f4ec',2:'#d95757',3:'#9acb6a',4:'#ed9abc',5:'#edda4a',6:'#287b44',7:'#202020',8:'#8b5a35',9:'#337bb4',10:'#e58d32'};
+const rounds=[{total:4,known:3,title:'Completar 3 hasta 4',time:'0:37'},{total:5,known:4,title:'Completar 4 hasta 5',time:'1:09'},{total:6,known:4,title:'Completar 4 hasta 6',time:'1:31'},{total:7,known:5,title:'Completar 5 hasta 7',time:'2:05'},{total:6,known:4,title:'Ejemplo: el 6 y sus partes',time:'Ejemplo'},{total:6,known:5,title:'Ampliación: otra pareja del 6',time:'Ampliación'}];
+const state={idx:0,stage:0,completed:false,selected:null,clickedParts:new Set(),spoken:false,removed:null,muted:false};
+const soundAssets={tap:'../numeros-escondidos/audio/select.ogg',hint:'../numeros-escondidos/audio/hint.ogg',wrong:'../numeros-escondidos/audio/wrong.ogg',right:'../numeros-escondidos/audio/gem.wav',win:'../numeros-escondidos/audio/win.ogg'};
+let ctx=null;
+function play(type){if(state.muted)return;try{const a=new Audio(soundAssets[type]||soundAssets.tap);a.volume=type==='win'?.25:type==='wrong'?.13:.2;const p=a.play();if(p&&p.catch)p.catch(()=>fallback(type))}catch(e){fallback(type)}}
+function fallback(type){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=type==='wrong'?260:type==='win'?930:690;gain.gain.setValueAtTime(.035,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.19);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.20)}catch(e){}}
+function rod(n,{interactive=false,removed=false,choice=false}={}){return '<span class="rod'+(n===6||n===7?' dark':'')+(interactive?' interactive removable':'')+(choice?' chosen':'')+'" style="--n:'+n+';--color:'+palette[n]+'" data-length="'+n+'" aria-label="Regleta de '+n+'">'+n+'</span>'}
+function msg(text,type=''){const e=$('#feedback');e.textContent=text;e.className='msg'+(type?' '+type:'')}
+function glitter(big=false){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=$('#sparkleLayer');const anchor=$('#partsTrack').getBoundingClientRect();for(let i=0;i<(big?35:13);i++){let el=document.createElement('span');el.className='spark';el.textContent=['✦','★','✧'][i%3];el.style.setProperty('--x',(anchor.left+anchor.width*.5)+'px');el.style.setProperty('--y',(anchor.top+anchor.height*.5)+'px');let rad=i*2*Math.PI/(big?35:13),r=(big?250:100)*(0.6+Math.random()*.7);el.style.setProperty('--dx',Math.cos(rad)*r+'px');el.style.setProperty('--dy',Math.sin(rad)*r+'px');el.style.setProperty('--color',['#f5cb50','#8fe4bf','#ad84d6'][i%3]);el.style.setProperty('--size',(18+Math.round(Math.random()*17))+'px');box.appendChild(el);setTimeout(()=>el.remove(),1050)}}
+function flash(kind){let e=$('#flash');e.className=kind;void e.offsetWidth;setTimeout(()=>e.className='',700)}
+function render(){
+ const {total,known}=rounds[state.idx],missing=total-known,assembled=state.stage>=1,restored=state.stage===3&&!state.spoken&&state.removed==='rebuild';
+ $('#roundBadge').textContent='RETO '+(state.idx+1)+' / '+rounds.length;
+ $('#wholeTrack').innerHTML=rod(total);
+ let parts=rod(known,{interactive:state.stage===1||state.stage===2}) ;
+ if(!assembled){parts+='<button type="button" id="missingSlot" class="slot" style="--n:'+missing+'" aria-label="Colocar regleta de longitud '+missing+'">?</button>'}
+ else if(state.stage===2&&state.removed==='known'){parts='<span class="rod-placeholder" style="--n:'+known+'">QUITADA</span>'+rod(missing)}
+ else if(state.stage===3&&state.removed==='missing'){parts=rod(known)+'<span class="rod-placeholder" style="--n:'+missing+'">QUITADA</span>'}
+ else{parts=rod(known,{interactive:state.stage===1||state.stage===2})+rod(missing,{interactive:state.stage===1||state.stage===3})}
+ $('#partsTrack').innerHTML=parts;
+ $('#treeWhole').textContent=total;$('#treeKnown').textContent=known;$('#treeMissing').textContent=assembled?missing:'?';$('#treeMissing').classList.toggle('unknown',!assembled);
+ let equations=[null,null,null];
+ if(state.stage>=2||state.stage===1&&state.spoken)equations[0]=known+' + '+missing+' = '+total;
+ if(state.stage>=3)equations[1]=total+' − '+known+' = '+missing;
+ if(state.completed)equations[2]=total+' − '+missing+' = '+known;
+ ['sumLine','sub1Line','sub2Line'].forEach((id,i)=>{const e=$('#'+id);e.classList.toggle('complete',!!equations[i]);e.querySelector('span').textContent=equations[i]||'___ '+(i===0?'+':'−')+' ___ = ___'});
+ $$('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed)});
+ $$('#roundButtons .round-button').forEach((e,i)=>e.classList.toggle('active',i===state.idx));
+ $('#rodTray').hidden=state.stage!==0;
+ $('#speakBtn').hidden=state.stage===3&&state.removed==='known';$('#speakBtn').disabled=!canSpeak();
+ $('#rebuildBtn').hidden=!(state.stage===3&&state.removed!=='rebuild'&&!state.completed);
+ $('#nextBtn').hidden=!state.completed;
+ const guide=[
+ ['¿Qué regleta falta para que las dos filas lleguen al mismo sitio?','«Tengo '+known+'. Quiero llegar hasta '+total+'. Me falta…»'],
+ ['Junta las dos partes. Señálalas y explica la suma.','«Tengo '+known+' y añado '+missing+'. '+known+' más '+missing+' son '+total+'.»'],
+ ['Ahora quita la regleta del '+known+'. ¿Qué queda?','«Tenía '+total+'. Quito '+known+'. Me quedan '+missing+'.»'],
+ [state.removed==='rebuild'?'Ahora quita la regleta del '+missing+'. ¿Qué queda?':'Primero reconstruye el total colocando de nuevo las dos partes.','«Tenía '+total+'. Quito '+missing+'. Me quedan '+known+'.»']
+ ];
+ $('#beePrompt').textContent=state.completed?'¡Has construido y explicado las tres operaciones!':guide[state.stage][0];
+ $('#oralScript').textContent=guide[state.stage][1];
+ if(state.stage===0){const chosen=state.selected;$('#trayChoices').innerHTML=Array.from({length:Math.min(total-1,8)},(_,i)=>{let n=i+1;return '<button type="button" class="tray-choice'+(chosen===n?' selected':'')+'" draggable="true" data-choice="'+n+'" aria-label="Elegir regleta '+n+'">'+rod(n)+'</button>'}).join('');
+ $$('#trayChoices [data-choice]').forEach(btn=>{btn.onclick=()=>{state.selected=Number(btn.dataset.choice);render();msg('Has elegido la regleta '+state.selected+'. Ahora encájala en el hueco.');play('tap')};btn.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',btn.dataset.choice);ev.dataTransfer.effectAllowed='move'}});
+ const slot=$('#missingSlot');slot.onclick=()=>insertRod(state.selected);
+ slot.ondragover=ev=>{ev.preventDefault();slot.classList.add('over')};slot.ondragleave=()=>slot.classList.remove('over');slot.ondrop=ev=>{ev.preventDefault();insertRod(Number(ev.dataTransfer.getData('text/plain')))};
+ }
+ else{
+ const active=$$('#partsTrack .rod.interactive');active.forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Tocar regleta '+el.dataset.length+' para '+(state.stage===1?'formar la suma':'retirar esta parte'));el.onclick=()=>touchRod(Number(el.dataset.length));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click()}}});
+ }
+}
+function canSpeak(){if(state.completed)return false;if(state.stage===0)return false;if(state.stage===1)return state.clickedParts.size===2;if(state.stage===2)return state.removed==='known';if(state.stage===3)return state.removed==='missing';return false}
+function insertRod(n){const {total,known}=rounds[state.idx],needed=total-known;if(state.stage!==0)return;if(!n){msg('Elige primero una regleta.','bad');play('wrong');return}if(n!==needed){msg('La regleta '+n+' no llega exactamente hasta el extremo. Prueba otra.','bad');play('wrong');flash('bad');return}
+ state.stage=1;state.selected=null;state.clickedParts=new Set;render();msg('¡Encaja exactamente! Ahora toca las DOS regletas de abajo y cuenta cómo se suman.','good');play('right');flash('good');glitter()}
+function touchRod(n){const {total,known}=rounds[state.idx],missing=total-known;
+ if(state.stage===1){state.clickedParts.add(n);play('tap');const e=$$('#partsTrack .rod').find(e=>Number(e.dataset.length)===n);if(e)e.classList.add('chosen');msg(state.clickedParts.size<2?'Has señalado una parte. Ahora toca la otra.':'Ya has señalado las dos partes. Explica la suma en voz alta.','good');$('#speakBtn').disabled=!canSpeak();return}
+ if(state.stage===2){if(n!==known){msg('En esta primera resta tienes que QUITAR el '+known+'.','bad');play('wrong');return}state.removed='known';render();msg('Has quitado '+known+'. ¿Qué regleta queda? Dilo en voz alta.','good');play('right');$('#speakBtn').disabled=false;return}
+ if(state.stage===3){if(state.removed!=='rebuild'){msg('Antes debes reconstruir el todo.','bad');return}if(n!==missing){msg('En la segunda resta quita el '+missing+', no el '+known+'.','bad');play('wrong');return}state.removed='missing';render();msg('Has quitado '+missing+'. ¿Qué regleta queda? Explícalo.','good');play('right');$('#speakBtn').disabled=false}
+}
+function speak(){if(!canSpeak())return;const {total,known}=rounds[state.idx],missing=total-known;
+ if(state.stage===1){state.stage=2;state.clickedParts=new Set;msg('Muy bien. La suma queda escrita. Ahora toca la regleta '+known+' para quitarla.','good');play('hint')}
+ else if(state.stage===2){state.stage=3;state.removed='known';msg('Has explicado la primera resta. Reconstruye el '+total+' y después quita la otra parte.','good');play('hint')}
+ else if(state.stage===3){state.completed=true;msg('¡Una suma y dos restas! Las tres cuentan la misma relación entre todo y partes.','good');play('win');glitter(true);flash('good');const el=$('#completion');el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
+ render()
+}
+function rebuild(){if(state.stage!==3||state.completed)return;state.removed='rebuild';render();msg('Las dos partes vuelven a formar '+rounds[state.idx].total+'. Ahora retira la OTRA regleta.');play('tap')}
+function begin(idx){state.idx=idx;state.stage=0;state.completed=false;state.selected=null;state.clickedParts=new Set;state.spoken=false;state.removed=null;render();msg('Observa el todo y la parte conocida. Encuentra la regleta que falta.')}
+function setup(){rounds.forEach((r,i)=>{let b=document.createElement('button');b.type='button';b.className='round-button';b.textContent=i<4?''+(i+1):i===4?'Ej.':'★';b.title=r.title+' · '+r.time;b.setAttribute('aria-label',r.title);b.onclick=()=>{begin(i);play('tap')};$('#roundButtons').appendChild(b)});$('#roundDescription').textContent='Retos del vídeo: completar 3→4, 4→5, 4→6 y 5→7. También hay un ejemplo y una ampliación.';
+ $('#speakBtn').onclick=speak;$('#rebuildBtn').onclick=rebuild;$('#nextBtn').onclick=()=>begin((state.idx+1)%rounds.length);$('#resetBtn').onclick=()=>begin(state.idx);
+ $('#printBtn').onclick=()=>window.print();$('#soundBtn').onclick=()=>{state.muted=!state.muted;$('#soundBtn').textContent=state.muted?'🔇 Sonido':'🔊 Sonido';$('#soundBtn').setAttribute('aria-pressed',String(!state.muted));if(!state.muted)play('tap')};
+ $('#fullscreenBtn').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>msg('No se puede activar pantalla completa en este navegador.'))}};
+ // PDI: tocar una regleta y después el hueco; también arrastrar físicamente con el dedo
+ let start=null;
+ document.addEventListener('pointerdown',ev=>{const btn=ev.target.closest?.('[data-choice]');if(btn&&state.stage===0)start={number:Number(btn.dataset.choice),x:ev.clientX,y:ev.clientY,id:ev.pointerId}},true);
+ document.addEventListener('pointerup',ev=>{if(!start||start.id!==ev.pointerId)return;let dx=ev.clientX-start.x,dy=ev.clientY-start.y,n=start.number;start=null;if(Math.hypot(dx,dy)<22)return;const dest=document.elementFromPoint(ev.clientX,ev.clientY);if(dest?.closest?.('#missingSlot'))insertRod(n)},true);
+ begin(0)
+}
+setup()
+})();
+</script>
+<script src="../../assets/fullscreen-persistent.js"></script></body></html>
