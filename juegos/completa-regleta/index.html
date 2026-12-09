@@ -174,7 +174,7 @@ function render(){
  slot.ondragover=ev=>{ev.preventDefault();slot.classList.add('over')};slot.ondragleave=()=>slot.classList.remove('over');slot.ondrop=ev=>{ev.preventDefault();insertRod(Number(ev.dataTransfer.getData('text/plain')))};
  }
  else{
- const active=$('#partsTrack .rod.interactive');active.forEach(el=>{el.setAttribute('draggable',String(state.stage===2||state.stage===3));el.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','remove:'+el.dataset.length);ev.dataTransfer.effectAllowed='move'};el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Tocar regleta '+el.dataset.length+' para '+(state.stage===1?'formar la suma':'retirar esta parte'));el.onclick=()=>touchRod(Number(el.dataset.length));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click()}}});
+ const active=$$('#partsTrack .rod.interactive');active.forEach(el=>{el.setAttribute('draggable',String(state.stage===2||state.stage===3));el.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','remove:'+el.dataset.length);ev.dataTransfer.effectAllowed='move'};el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Tocar regleta '+el.dataset.length+' para '+(state.stage===1?'formar la suma':'retirar esta parte'));el.onclick=()=>touchRod(Number(el.dataset.length));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click()}}});
  }
 }
 function canSpeak(){if(state.completed)return false;if(state.stage===0)return false;if(state.stage===1)return state.clickedParts.size===2;if(state.stage===2)return state.removed==='known';if(state.stage===3)return state.removed==='missing';return false}
