@@ -60,16 +60,7 @@ jobs:
             assert path.stat().st_size>1000,(path,'vacío')
             if path.suffix=='.ogg':assert path.read_bytes()[:4]==b'OggS',(path,'OGG inválido')
             if path.suffix=='.wav':assert path.read_bytes()[:4]==b'RIFF',(path,'WAV inválido')
-          (folder/'LICENSES.md').write_text("""# Sonidos CC0 · Los números escondidos
-
-Archivos originales seleccionados y convertidos únicamente para uso dentro del juego.
-
-- select.ogg, hint.ogg, wrong.ogg: Kenney Interface Sounds, licencia Creative Commons CC0: https://kenney.nl/assets/interface-sounds
-- gem.wav: Gem collect SFX, autor Bobjt, CC0: https://opengameart.org/content/gem-collect-sfx
-- win.ogg: Win Jingle, autor Fupi, CC0: https://opengameart.org/content/win-jingle
-
-Licencia CC0: https://creativecommons.org/publicdomain/zero/1.0/
-""",encoding="utf-8")
+          (folder/'LICENSES.md').write_text('# CC0 audio files for Los numeros escondidos\n\nKenney Interface Sounds (CC0): https://kenney.nl/assets/interface-sounds\nGem collect SFX by Bobjt (CC0): https://opengameart.org/content/gem-collect-sfx\nWin Jingle by Fupi (CC0): https://opengameart.org/content/win-jingle\n',encoding='utf-8')
           print("VERIFICADOS",[(p.name,p.stat().st_size) for p in existing],flush=True)
           PY
       - name: Publicar recursos de audio en el repositorio
