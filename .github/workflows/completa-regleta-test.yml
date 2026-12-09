@@ -48,6 +48,7 @@ jobs:
               assert w.find_element(By.ID,"treeMissing").text==str(missing)
               assert w.find_element(By.ID,"speakBtn").get_attribute("disabled"),"No avanzar sin señalar las dos partes"
               parts=w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod.interactive")
+              assert all(p.get_attribute("role")=="button" for p in parts), "Las regletas deben responder a pulsación y teclado"
               assert len(parts)==2,(idx,"suma")
               parts[0].click();w.find_elements(By.CSS_SELECTOR,"#partsTrack .rod.interactive")[1].click()
               assert w.find_element(By.ID,"speakBtn").is_enabled(),(idx,'No valida suma')
