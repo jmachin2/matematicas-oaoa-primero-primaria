@@ -148,9 +148,19 @@ body.demo-mode #demoMsg{min-height:0}
 @media(max-width:1050px){body.demo-mode .scene{grid-template-columns:1fr}body.demo-mode .demo-controls{grid-template-columns:1fr 1fr}.demo-oral{grid-column:span 2}.demo-actions{flex-direction:row;flex-wrap:wrap}}
 @media(max-width:650px){body.demo-mode main{padding:8px}body.demo-mode .play-panel{padding:9px}body.demo-mode .workbench{padding:10px}body.demo-mode .rod{--unit:24px;height:57px;font-size:30px}body.demo-mode .slot,body.demo-mode .rod-placeholder{--unit:24px;height:60px}body.demo-mode .rod-label{width:65px;font-size:16px}body.demo-mode .rod-track{padding:10px;min-height:77px}body.demo-mode .tree-circle{height:67px;width:67px;font-size:30px}body.demo-mode .demo-controls{grid-template-columns:1fr}.demo-oral{grid-column:span 1}}
 @media print{body.demo-mode .demo-controls{display:none!important}}
+
+/* Las cuatro fases son navegables, también con el dedo y con teclado. */
+.stage-chip{cursor:pointer;min-height:44px;touch-action:manipulation;transition:transform .15s,background .15s,box-shadow .15s}
+.stage-chip:hover{transform:translateY(-2px);border-color:#9062ad;background:#f8e6ff}
+.stage-chip:active{transform:translateY(1px)}
+.stage-chip:focus-visible{outline:4px solid #388aca;outline-offset:3px}
+.stage-chip.active{box-shadow:0 3px 0 #8056a3,0 0 0 3px #a373b83d}
+.stage-instruction{width:100%;text-align:center;background:#ffedc5;border-bottom:2px solid #bd975e;padding:5px 12px;font-size:13px;font-weight:900;color:#6d471f}
+body.demo-mode .stage-instruction{font-size:17px}
+@media print{.stage-instruction{display:none!important}}
 </style></head>
 <body><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">🧱</div><div><h1>Completa la regleta</h1><small>Una suma y dos restas · Matemáticas OAOA · 1.º Primaria</small></div></div><div class="top-links"><a href="../">← Juegos</a><button type="button" class="mode-switch" id="demoModeBtn" aria-pressed="false">🧑‍🏫 Modo demostración</button><button type="button" id="soundBtn" aria-pressed="true">🔊 Sonido</button><button type="button" id="fullscreenBtn">⛶ Pantalla completa</button></div></header>
-<nav class="stage-bar" id="stageBar" aria-label="Fases del juego"><span class="stage-chip active" data-stage="0">1 · COMPLETAR</span><span class="stage-chip" data-stage="1">2 · SUMAR Y HABLAR</span><span class="stage-chip" data-stage="2">3 · QUITAR UNA PARTE</span><span class="stage-chip" data-stage="3">4 · QUITAR LA OTRA</span></nav>
+<nav class="stage-bar" id="stageBar" aria-label="Elegir una fase del juego"><button type="button" class="stage-chip active" data-stage="0" aria-current="step">1 · COMPLETAR</button><button type="button" class="stage-chip" data-stage="1">2 · SUMAR Y HABLAR</button><button type="button" class="stage-chip" data-stage="2">3 · QUITAR UNA PARTE</button><button type="button" class="stage-chip" data-stage="3">4 · QUITAR LA OTRA</button></nav><div class="stage-instruction" id="stageInstruction">👆 Puedes tocar cualquiera de las cuatro fases. Se muestra el montaje necesario para practicarla.</div>
 <main><section class="panel play-panel" aria-label="Tablero de regletas"><div class="play-head"><div><h2>🌿 El bosque de las regletas</h2><p>Construye, explica y comprueba con las mismas piezas.</p></div><div class="round-badge" id="roundBadge">RETO 1 / 6</div></div>
 <div class="scene"><div class="workbench"><div class="workbench-title">ALINEA LAS REGLETAS POR LA IZQUIERDA</div><div class="rod-line"><span class="rod-label">TODO</span><div class="rod-track" id="wholeTrack"></div></div><div class="rod-line"><span class="rod-label">PARTES</span><div class="rod-track" id="partsTrack"></div></div></div><div class="tree-area"><h3>🌳 Árbol de partes</h3><div class="tree"><div class="tree-circle" id="treeWhole">6</div><div class="tree-branches"></div><div class="tree-bottom"><div class="tree-circle" id="treeKnown">4</div><div class="tree-circle unknown" id="treeMissing">?</div></div></div><div class="tree-caption">Un todo y dos partes</div></div></div>
 <div class="removed-dock" id="removedDock" aria-label="Zona de regletas retiradas"><div class="removed-dock-label">📤 REGLETA<br>QUE QUITO</div><div class="removed-dock-body" id="removedDockBody">Aquí aparecerá la regleta cuando la quites.</div></div><div class="move-instruction" id="moveInstruction">Primero coloca una regleta en el hueco; también puedes tocarla y después tocar el hueco.</div>
@@ -208,13 +218,13 @@ function render(){
  if(state.stage>=3)equations[1]=total+' − '+known+' = '+missing;
  if(state.completed)equations[2]=total+' − '+missing+' = '+known;
  ['sumLine','sub1Line','sub2Line'].forEach((id,i)=>{const e=$('#'+id);e.classList.toggle('complete',!!equations[i]);e.querySelector('span').textContent=equations[i]||'___ '+(i===0?'+':'−')+' ___ = ___'});
- $$('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed)});
+ $('#stageBar .stage-chip').forEach((e,i)=>{e.classList.toggle('active',i===state.stage&&!state.completed);e.classList.toggle('done',i<state.stage||state.completed);if(i===state.stage)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});
  $$('#roundButtons .round-button').forEach((e,i)=>e.classList.toggle('active',i===state.idx));
  $('#rodTray').hidden=state.stage!==0;
  $('#speakBtn').textContent=state.stage===1?'🗣 He explicado la suma':state.stage===2?'🗣 He explicado esta resta':'🗣 He explicado la segunda resta';
 
  $('#speakBtn').hidden=state.stage===3&&state.removed==='known';$('#speakBtn').disabled=!canSpeak();
- $('#rebuildBtn').hidden=!(state.stage===3&&state.removed!=='rebuild'&&!state.completed);
+ $('#rebuildBtn').hidden=!(state.stage===3&&state.removed==='known'&&!state.completed);
  $('#nextBtn').hidden=!state.completed;
  const guide=[
  ['¿Qué regleta falta para que las dos filas lleguen al mismo sitio?','«Tengo '+known+'. Quiero llegar hasta '+total+'. Me falta…»'],
@@ -256,8 +266,33 @@ function speak(){if(!canSpeak())return;const {total,known}=rounds[state.idx],mis
  render()
 }
 function rebuild(){if(state.stage!==3||state.completed||state.removed!=='known')return;state.removed='rebuild';render();msg('Las dos partes vuelven a formar '+rounds[state.idx].total+'. Ahora retira la OTRA regleta.');play('tap')}
+
+function openStage(target){
+ if(!Number.isInteger(target)||target<0||target>3)return;
+ // El docente puede abrir cualquier fase. Se preparan las piezas, nunca se registran
+ // explicaciones orales como realizadas ni se declara un reto completado.
+ state.stage=target;
+ state.completed=false;
+ state.selected=null;
+ state.clickedParts=new Set();
+ state.spoken=false;
+ state.removed=null;
+ if(target===3)state.removed='known'; // Para la segunda resta primero se devuelve esta pieza.
+ render();
+ const labels=[
+  'Fase 1: escoge la regleta que falta y colócala en el hueco.',
+  'Fase 2: las piezas ya están juntas. Toca ambas, verbaliza la suma y confírmala.',
+  'Fase 3: observa las piezas y quita la regleta indicada para representar la primera resta.',
+  'Fase 4: devuelve la regleta a PARTES para reconstruir el todo; luego retira la otra.'
+ ];
+ msg(labels[target]);
+ $('#stageInstruction').textContent='👆 '+labels[target]+' · Puedes cambiar de fase cuando quieras.';
+ play('tap');
+}
 function begin(idx){state.idx=idx;state.stage=0;state.completed=false;state.selected=null;state.clickedParts=new Set;state.spoken=false;state.removed=null;render();msg('Observa el todo y la parte conocida. Encuentra la regleta que falta.')}
 function setup(){
+ $('#stageBar [data-stage]').forEach(button=>button.onclick=()=>openStage(Number(button.dataset.stage)));
+
  // Dos presentaciones del mismo estado: la maestra puede modelar sin modificar operaciones.
  rounds.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+r.title;$('#demoRoundSelect').appendChild(opt)});
  const modeButton=$('#demoModeBtn');
