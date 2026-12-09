@@ -114,7 +114,7 @@ function render(){
  $('#wholeTrack').innerHTML=rod(total);
  let parts=rod(known,{interactive:state.stage===1||state.stage===2}) ;
  if(!assembled){parts+='<button type="button" id="missingSlot" class="slot" style="--n:'+missing+'" aria-label="Colocar regleta de longitud '+missing+'">?</button>'}
- else if(state.stage===2&&state.removed==='known'){parts='<span class="rod-placeholder" style="--n:'+known+'">QUITADA</span>'+rod(missing)}
+ else if((state.stage===2||state.stage===3)&&state.removed==='known'){parts='<span class="rod-placeholder" style="--n:'+known+'">QUITADA</span>'+rod(missing)}
  else if(state.stage===3&&state.removed==='missing'){parts=rod(known)+'<span class="rod-placeholder" style="--n:'+missing+'">QUITADA</span>'}
  else{parts=rod(known,{interactive:state.stage===1||state.stage===2})+rod(missing,{interactive:state.stage===1||state.stage===3})}
  $('#partsTrack').innerHTML=parts;
