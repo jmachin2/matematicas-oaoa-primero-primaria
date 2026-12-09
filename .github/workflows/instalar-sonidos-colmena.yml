@@ -34,7 +34,7 @@ jobs:
               print("DESCARGADO",key,len(packs[key]),flush=True)
             except Exception as e:
               print("NO DISPONIBLE",key,repr(e),flush=True)
-          if 'kenney' in packs:
+          if 'kenney' in packs and packs['kenney'][:2]==b'PK':
             z=zipfile.ZipFile(io.BytesIO(packs['kenney']))
             choices=[n for n in z.namelist() if n.lower().endswith(('.ogg','.wav','.mp3')) and '__macosx' not in n.lower()]
             print("Kenney samples",choices[:20],flush=True)
@@ -54,13 +54,24 @@ jobs:
               else:print(key,candidate,out.stat().st_size,flush=True)
           if 'gem' in packs:(folder/'gem.wav').write_bytes(packs['gem'])
           if 'win' in packs:(folder/'win.ogg').write_bytes(packs['win'])
+          # Fallback autorizado: variantes del efecto CC0 Gem collect, sin depender de Kenney.
+          # Se ajustan los tonos y el volumen para diferenciar botones, pista y error.
+          if 'gem' in packs:
+            for name,mult,gain in [('select',1.18,0.22),('hint',1.5,0.24),('wrong',0.62,0.15)]:
+              out=folder/(name+'.ogg')
+              if out.exists():continue
+              speed=24000*mult
+              af=f'asetrate={int(speed)},aresample=24000,volume={gain}'
+              proc=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(folder/'gem.wav'),'-af',af,'-ac','1','-ar','24000','-c:a','libvorbis','-q:a','3',str(out)],capture_output=True,text=True)
+              assert proc.returncode==0,("No se pudo crear",name,proc.stderr)
+              print("CC0 variante",name,out.stat().st_size,flush=True)
           existing=list(folder.glob('*.ogg'))+list(folder.glob('*.wav'))
           assert len(existing)>=3,"No hay suficientes archivos CC0 verificados para instalar"
           for path in existing:
             assert path.stat().st_size>1000,(path,'vacío')
             if path.suffix=='.ogg':assert path.read_bytes()[:4]==b'OggS',(path,'OGG inválido')
             if path.suffix=='.wav':assert path.read_bytes()[:4]==b'RIFF',(path,'WAV inválido')
-          (folder/'LICENSES.md').write_text('# CC0 audio files for Los numeros escondidos\n\nKenney Interface Sounds (CC0): https://kenney.nl/assets/interface-sounds\nGem collect SFX by Bobjt (CC0): https://opengameart.org/content/gem-collect-sfx\nWin Jingle by Fupi (CC0): https://opengameart.org/content/win-jingle\n',encoding='utf-8')
+          (folder/'LICENSES.md').write_text('# Sonidos CC0 para Los numeros escondidos\\n- gem.wav: Gem collect SFX, Bobjt, CC0, https://opengameart.org/content/gem-collect-sfx\\n- win.ogg: Win Jingle, Fupi, CC0, https://opengameart.org/content/win-jingle\\n- select.ogg, hint.ogg, wrong.ogg: variantes CC0 de Gem collect SFX (o Kenney Interface Sounds, CC0, si la descarga ZIP esta disponible).\\n',encoding='utf-8')
           print("VERIFICADOS",[(p.name,p.stat().st_size) for p in existing],flush=True)
           PY
       - name: Publicar recursos de audio en el repositorio
