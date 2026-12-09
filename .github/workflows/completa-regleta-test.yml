@@ -77,6 +77,37 @@ jobs:
               assert w.find_element(By.ID,"nextBtn").is_displayed()
               assert "reto superado" in w.find_element(By.ID,"completion").get_attribute("textContent").lower()
               print("Reto",idx+1,":",known,"+",missing,"=",total,"SUMA + DOS RESTAS + RECONSTRUCCIÓN OK",flush=True)
+            # Modo modelado: tablero completo, guion oral grande, controles sincronizados.
+            w.find_element(By.ID,'demoModeBtn').click()
+            assert w.execute_script("return document.body.classList.contains('demo-mode')")
+            assert w.find_element(By.ID,'demoModeBtn').get_attribute('aria-pressed')=='true'
+            assert w.find_element(By.ID,'demoControls').is_displayed()
+            assert not w.find_element(By.CSS_SELECTOR,'.sidebar').is_displayed()
+            assert len(w.find_elements(By.CSS_SELECTOR,'#demoRoundSelect option'))==6
+            w.find_element(By.ID,'demoRoundSelect').find_element(By.CSS_SELECTOR,'option[value="4"]').click()
+            assert w.find_element(By.ID,'treeWhole').text=='6'
+            assert 'regleta' in w.find_element(By.ID,'demoQuestion').text.lower()
+            w.find_element(By.CSS_SELECTOR,'[data-choice="2"]').click()
+            w.find_element(By.ID,'missingSlot').click()
+            assert w.find_element(By.ID,'demoSpeak').get_attribute('disabled')
+            rods=w.find_elements(By.CSS_SELECTOR,'#partsTrack .rod.interactive')
+            rods[0].click();rods[1].click()
+            assert w.find_element(By.ID,'demoSpeak').is_enabled()
+            w.find_element(By.ID,'demoSpeak').click()
+            assert w.find_element(By.CSS_SELECTOR,'#sumLine span').text=='4 + 2 = 6'
+            w.find_element(By.CSS_SELECTOR,'#partsTrack .rod.interactive[data-length="4"]').click()
+            w.find_element(By.ID,'demoSpeak').click()
+            assert w.find_element(By.ID,'demoRebuild').is_displayed()
+            w.find_element(By.ID,'demoRebuild').click()
+            w.find_element(By.CSS_SELECTOR,'#partsTrack .rod.interactive[data-length="2"]').click()
+            w.find_element(By.ID,'demoSpeak').click()
+            assert w.find_element(By.CSS_SELECTOR,'#sub2Line span').text=='6 − 2 = 4'
+            assert w.find_element(By.ID,'demoNext').is_displayed()
+            w.find_element(By.ID,'demoModeBtn').click()
+            assert not w.execute_script("return document.body.classList.contains('demo-mode')")
+            assert w.find_element(By.CSS_SELECTOR,'.sidebar').is_displayed()
+            assert w.find_element(By.CSS_SELECTOR,'#sub2Line span').text=='6 − 2 = 4'
+            print('MODO DOCENTE: REGLETAS, VERBALIZACIÓN Y RETORNO AL ALUMNADO OK',flush=True)
             w.find_element(By.ID,'soundBtn').click()
             assert w.find_element(By.ID,'soundBtn').get_attribute('aria-pressed')=='false'
             w.find_element(By.ID,'soundBtn').click()
