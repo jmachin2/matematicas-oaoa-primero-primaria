@@ -107,7 +107,7 @@ jobs:
             assert not w.execute_script("return document.body.classList.contains('demo-mode')")
             assert w.find_element(By.CSS_SELECTOR,'.sidebar').is_displayed()
             assert w.find_element(By.CSS_SELECTOR,'#sub2Line span').text=='6 − 2 = 4'
-            print('MODO DOCENTE: REGLETAS, VERBALIZACIÓN Y RETORNO AL ALUMNADO OK',flush=True)
+            print('MODO DOCENTE: REGLETAS, VERBALIZACIÓN Y RETORNO AL ALUMNADO COMPROBADO',flush=True)
             w.find_element(By.ID,'soundBtn').click()
             assert w.find_element(By.ID,'soundBtn').get_attribute('aria-pressed')=='false'
             w.find_element(By.ID,'soundBtn').click()
