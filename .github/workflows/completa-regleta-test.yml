@@ -1,4 +1,4 @@
-name: Comprobar juego Completa la regleta
+name: Comprobar navegación y manipulación · Completa la regleta
 on:
   push:
     paths:
