@@ -13,10 +13,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Instalar conversor de audio
+        run: python -m pip install -q imageio-ffmpeg
       - name: Descargar, convertir y verificar sonidos libres
         run: |
           python - <<'PY'
-          import urllib.request,zipfile,io,subprocess
+          import urllib.request,zipfile,io,subprocess,imageio_ffmpeg
           from pathlib import Path
           folder=Path("juegos/numeros-escondidos/audio");folder.mkdir(parents=True,exist_ok=True)
           urls={
@@ -48,7 +50,7 @@ jobs:
               data=z.read(candidate)
               raw=folder/(key+'_source'+Path(candidate).suffix.lower());raw.write_bytes(data)
               out=folder/(key+'.ogg')
-              proc=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(raw),'-af','volume=0.55', '-ac','1','-ar','24000','-c:a','libvorbis','-q:a','3',str(out)],capture_output=True,text=True)
+              proc=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y','-i',str(raw),'-af','volume=0.55', '-ac','1','-ar','24000','-c:a','libvorbis','-q:a','3',str(out)],capture_output=True,text=True)
               raw.unlink(missing_ok=True)
               if proc.returncode:print("ffmpeg failed",key,proc.stderr,flush=True)
               else:print(key,candidate,out.stat().st_size,flush=True)
